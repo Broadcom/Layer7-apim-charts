@@ -56,7 +56,7 @@ spec:
       {{- end }}
       containers:
         - name: minio
-          image: "{{ .Values.global.portalRepository }}{{ .Values.image.minio }}"
+          image: "{{ .Values.global.portalRepository }}{{ .Values.image.minioLegacy }}"
           imagePullPolicy: "{{ .Values.minio.image.pullPolicy }}"  
           {{- if .Values.minio.s3gateway.enabled }}
           command: [ "/bin/sh",

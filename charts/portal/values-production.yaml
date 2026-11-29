@@ -50,7 +50,7 @@ global:
     # enableDataMigration, while Druid uses SeaweedFS.
     minio: false
     # Set to true to create the asynchronous MinIO-to-SeaweedFS migration Job.
-    # Requires minio=false above and a compatible legacy druid.image.minio override.
+    # Requires minio=false above and a compatible legacy druid.image.minioLegacy override.
     # Keeps legacy MinIO resources deployed until this flag is disabled.
     # Helm rejects migration configuration missing either prerequisite.
     # Set back to false only after copying and verification complete.
@@ -1117,7 +1117,7 @@ druid:
     coordinator: druid:5.4.3
     middlemanager: druid:5.4.3
     # Supply the compatible legacy MinIO image when enabling MinIO.
-    minio: ""
+    minioLegacy: ""
     historical: druid:5.4.3
     kafka: kafka:5.4.3
     ingestion: ingestion-server:5.4.3

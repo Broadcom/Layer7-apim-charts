@@ -1116,7 +1116,7 @@ druid:
     broker: druid:5.4.3
     coordinator: druid:5.4.3
     middlemanager: druid:5.4.3
-    # Supply the compatible legacy MinIO image when enabling MinIO.
+    # Supply the compatible legacy MinIO name:tag when enabling MinIO.
     minioLegacy: ""
     historical: druid:5.4.3
     kafka: kafka:5.4.3

@@ -1,9 +1,18 @@
 {{/* Copyright (c) 2026 Broadcom Inc. and its subsidiaries. All Rights Reserved. */}}
 {{- if .Values.global.deepStorage.enableDataMigration -}}
+  {{- if not .Values.portal.analytics.enabled -}}
+    {{- fail "MinIO migration requires portal.analytics.enabled=true so the legacy MinIO workload is deployed." -}}
+  {{- end -}}
   {{- if .Values.global.deepStorage.minio -}}
     {{- fail "MinIO migration requires global.deepStorage.minio=false so deep storage remains on SeaweedFS. Migration deploys legacy MinIO independently." -}}
   {{- end -}}
-  {{- if empty (trim (default "" .Values.druid.image.minioLegacy)) -}}
-    {{- fail "MinIO migration requires druid.image.minioLegacy to specify the compatible legacy MinIO image e.g. 5.4.2" -}}
+{{- end -}}
+{{- if or .Values.global.deepStorage.minio .Values.global.deepStorage.enableDataMigration -}}
+  {{- $image := default "" .Values.druid.image.minioLegacy -}}
+  {{- if empty (trim $image) -}}
+    {{- fail "MinIO requires druid.image.minioLegacy to specify the compatible legacy image as name:tag (for example minio:5.4.2), excluding global.portalRepository." -}}
+  {{- end -}}
+  {{- if not (regexMatch "^[a-z0-9]+([._/-][a-z0-9]+)*:[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$" $image) -}}
+    {{- fail "druid.image.minioLegacy must be name:tag (for example minio:5.4.2), excluding global.portalRepository, with no whitespace. Use the compatible image from your existing installation." -}}
   {{- end -}}
 {{- end -}}

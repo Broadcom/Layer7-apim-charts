@@ -1,18 +1,21 @@
-{{- if eq .Values.global.deepStorage.enableDataMigration true }}
 # Copyright (c) 2026 Broadcom Inc. and its subsidiaries. All Rights Reserved.
+{{- if eq .Values.global.deepStorage.enableDataMigration true }}
 # Data Migration Job for MinIO to SeaweedFS
 #
 # This is a regular Kubernetes Job (not a Helm hook), so helm upgrade completes
 # immediately without waiting — safe for large datasets that take hours to migrate.
 #
 # Two-phase upgrade procedure:
-#   Phase 1 (keep Druid on MinIO, trigger migration):
-#     helm upgrade <release> <chart> --set global.deepStorage.minio=true \
-#       --set global.deepStorage.enableDataMigration=true
+#   Phase 1 (keep Druid on Seaweedfs, trigger migration):
+#     helm upgrade <release> <chart> --set global.deepStorage.minio=false \
+#       --set global.deepStorage.enableDataMigration=true \
+#       --set druid.image.minioLegacy=minio:<tag-currently-deployed>
+#   (druid.image.minioLegacy is required as name:tag;
+#    without it the chart fails to render.)
 #   Wait for job to complete before Phase 2:
 #     kubectl get job <release>-seaweedfs-s3-seaweedfs-data-copy-job -n <namespace>
 #     kubectl logs -n <namespace> -f job/<release>-seaweedfs-s3-seaweedfs-data-copy-job -c data-copier
-#   Phase 2 (switch Druid to SeaweedFS) — ONLY after job shows Complete:
+#   Phase 2 — ONLY after job shows Complete:
 #     helm upgrade <release> <chart> --set global.deepStorage.minio=false \
 #       --set global.deepStorage.enableDataMigration=false
 #

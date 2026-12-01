@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Broadcom Inc. and its subsidiaries. All Rights Reserved.
 {{- if .Values.ingress.type.openshift }}
 # Copyright (c) 2026 Broadcom Inc. and its subsidiaries. All Rights Reserved.
 ---

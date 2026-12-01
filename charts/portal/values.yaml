@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Broadcom Inc. and its subsidiaries. All Rights Reserved.
+# AI assistance has been used to generate some or all contents of this file. That includes, but is not limited to, new code, modifying existing code, stylistic edits.
 # Global values
 global:
   portalRepository: caapim/
@@ -47,14 +49,14 @@ global:
     # Controls which S3 backend Druid uses.
     # false = Druid points at SeaweedFS (http://seaweedfs-s3:8333) — default for fresh installs
     # true  = Druid points at MinIO (http://minio:9000)
-    # Pre-5.4.1 upgraders (5.3.3, 5.4.0) MUST explicitly set this to true in Step 1 of the
-    # upgrade procedure, then set it back to false after migration is verified complete.
-    # See utils/MINIO-TO-SEAWEEDFS-MIGRATION.md for the full upgrade procedure.
+    # Keep false during migration: legacy MinIO is deployed independently by
+    # enableDataMigration, while Druid uses SeaweedFS.
     minio: false
-    # Set to true to create a data migration Job from MinIO to SeaweedFS.
-    # The Job runs as a Helm post-upgrade hook and blocks helm upgrade until complete.
-    # Use --timeout 3h (or longer) when enabling this to avoid premature timeout.
-    # Set back to false after migration is verified complete.
+    # Set to true to create the asynchronous MinIO-to-SeaweedFS migration Job.
+    # Requires minio=false above and a compatible legacy druid.image.minioLegacy override.
+    # Keeps legacy MinIO resources deployed until this flag is disabled.
+    # Helm rejects migration configuration missing either prerequisite.
+    # Set back to false only after copying and verification complete.
     enableDataMigration: false
     # Maximum time in seconds to wait for MinIO and SeaweedFS to become ready (default: 600 = 10 minutes)
     # The migration Job init container checks service accessibility every 10 seconds until ready or timeout
@@ -77,6 +79,50 @@ portal:
   analytics:
     enabled: true
     # Please set analytics.replicaCount to a minimum of 2
+    aggregation: false
+  # Kafka is the messaging backbone for Portal :
+  # Kafka is always deployed and proxied through APIM
+  # the kafka subchart itself is governed by kafka.enabled.
+  kafka:
+    # Kafka Proxy configuration on APIM Gateway (server mode, SNI on :443).
+    proxy:
+      # Internal Kafka bootstrap servers that the proxy forwards traffic to.
+      targetBootstrapServers: "kafka:9092"
+      # Bootstrap listen port on the APIM Gateway (KafkaTcpProxy assertion).
+      listenPort: 9191
+      # Per-broker port = brokerStartPort + nodeId; with kafka.kafka.ordinals.start=1
+      # this yields 9194, 9195, 9196 ... for KRaft brokers internally
+      brokerStartPort: 9193
+      # Hostname advertised to Kafka clients in metadata responses.
+      # Defaults to kafka-proxy-host (the ingress hostname).
+      advertisedHost: ""
+      # Port advertised to Kafka clients. Default 443 for SNI-based routing
+      # through the ingress on standard HTTPS port.
+      advertisedPort: 443
+      # Per-broker hostname pattern for SNI routing. Must contain $(nodeId).
+      # Defaults to kafka-proxy-broker-pattern helper (e.g., dev-portal-kafka-proxy-$(nodeId).example.com).
+      # Leave empty to use the auto-generated default.
+      brokerAddressPattern: ""
+      # Value baked into the enrollment bundle for the tenant Gateway CWP
+      # portal.config.broker.kafka.host. Production policy is "localhost"
+      # the tenant Gateway's Kafka client connects to its local
+      # Kafka Proxy relay; the relay handles upstream TLS / mTLS / SNI /
+      # HTTP CONNECT. The port baked into the bundle is KAFKA_PROXY_LISTEN_PORT
+      configBrokerHost: "localhost"
+
+  # Infrastructure Management — enables intelligence_server for patch management (PMS).
+  infrastructureManagement:
+    enabled: false
+  # Intelligence — enables intelligence-server for third-party agent integration.
+  # IMPORTANT: When intelligence.enabled is true:
+  #   - kafka.kafka.replicaCount should be set to 3 (recommended for production)
+  intelligence:
+    enabled: false
+  # SeaweedFS object storage sub-chart gate.
+  # SeaweedFS should be enabled if infrastructureManagement or analytics enabled.
+  seaweedFs:
+    enabled: true
+  # Please set analytics.replicaCount to a minimum of 2
     aggregation: false
   # Kafka is the messaging backbone for Portal :
   # Kafka is always deployed and proxied through APIM
@@ -392,6 +438,8 @@ authenticator:
 # tolerations: []
 # affinity: {}
   additionalEnv:
+    # Empty by default. Comma-separated RFC1918/CGNAT/ULA CIDRs; use an override file.
+    SSRF_ALLOWED_CIDRS: ""
 
 dispatcher:
   forceRedeploy: false
@@ -501,39 +549,6 @@ portalData:
 # affinity: {}
   additionalEnv:
 
-portalEnterprise:
-  forceRedeploy: false
-  replicaCount: 1
-  javaOptions: -Xms2g -Xmx2g
-  image:
-    pullPolicy: IfNotPresent
-  pdb:
-    create: false
-    maxUnavailable: ""
-    minAvailable: ""
-  strategy:
-    type: RollingUpdate
-    rollingUpdate:
-      maxSurge: 1
-      maxUnavailable: 0
-  # ref: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
-  podAnnotations: {}
-  # ref:https://kubernetes.io/docs/tasks/configure-pod-container/security-context/#set-the-security-context-for-a-pod
-  podSecurityContext: {}
-  # ref:https://kubernetes.io/docs/tasks/configure-pod-container/security-context/#set-the-security-context-for-a-container
-  containerSecurityContext: {}
-  resources:
-    requests: {}
-    # cpu: 250m
-    # memory: 2300Mi
-    limits: {}
-    # cpu: 2000m
-    # memory: 3072Mi
-# nodeSelector: {}
-# tolerations: []
-# affinity: {}
-  additionalEnv:
-
 tenantProvisioner:
   forceRedeploy: false
   replicaCount: 1
@@ -568,24 +583,23 @@ tenantProvisioner:
   additionalEnv:
 
 image:
-  dispatcher: dispatcher:5.4.2.6
-  apim: ingress:5.4.2.6
-  enterprise: portal-enterprise:5.4.2.6
-  data: portal-data:5.4.2.6
-  tps: tenant-provisioning-service:5.4.2.6
-  analytics: analytics-server:5.4.2.6
-  authenticator: authenticator:5.4.2.6
-  intelligenceServer: intelligence-server:5.4.2.6
-  dbUpgrade: db-upgrade-portal:5.4.2.6
-  rbacUpgrade: db-upgrade-rbac:5.4.2.6
-  upgradeVerify: upgrade-verify:5.4.2.6
-  tlsManager: tls-automator:5.4.2.6
+  dispatcher: dispatcher:5.4.3
+  apim: ingress:5.4.3
+  data: portal-data:5.4.3
+  tps: tenant-provisioning-service:5.4.3
+  analytics: analytics-server:5.4.3
+  authenticator: authenticator:5.4.3
+  intelligenceServer: intelligence-server:5.4.3
+  dbUpgrade: db-upgrade-portal:5.4.3
+  rbacUpgrade: db-upgrade-rbac:5.4.3
+  upgradeVerify: upgrade-verify:5.4.3
+  tlsManager: tls-automator:5.4.3
 
 ##
 ## Subchart Configuration
 ##
 seaweedfs:
-  image: seaweedfs:5.4.2.6
+  image: seaweedfs:5.4.3
   persistence:
     storage:
       seaweedfs: 50Gi
@@ -1018,14 +1032,15 @@ druid:
   # affinity: {}
 
   image:
-    zookeeper: zookeeper:5.4.2.6
-    broker: druid:5.4.2.6
-    coordinator: druid:5.4.2.6
-    middlemanager: druid:5.4.2.6
-    minio: minio:5.4.2.6
-    historical: druid:5.4.2.6
-    kafka: kafka:5.4.2.6
-    ingestion: ingestion-server:5.4.2.6
+    zookeeper: zookeeper:5.4.3
+    broker: druid:5.4.3
+    coordinator: druid:5.4.3
+    middlemanager: druid:5.4.3
+    # Supply the compatible legacy MinIO name:tag when enabling MinIO.
+    minioLegacy: ""
+    historical: druid:5.4.3
+    kafka: kafka:5.4.3
+    ingestion: ingestion-server:5.4.3
 
 
 # Configuration for the custom Kafka subchart.
@@ -1042,8 +1057,8 @@ kafka:
 
   # Image configuration
   image:
-    kafka: kafka:5.4.2.6
-    autoDiscovery: tls-automator:5.4.2.6  # Used for Kafka broker discovery (overridden by parent chart's image.autoDiscovery)
+    kafka: kafka:5.4.3
+    autoDiscovery: tls-automator:5.4.3  # Used for Kafka broker discovery (overridden by parent chart's image.autoDiscovery)
     pullPolicy: IfNotPresent
 
   # Kafka deployment configuration
@@ -1159,7 +1174,7 @@ rabbitmq:
   image:
     registry: caapim
     repository: message-broker
-    tag: "5.4.2.6"
+    tag: "5.4.3"
     pullSecrets:
       - broadcom-apim
   pdb:

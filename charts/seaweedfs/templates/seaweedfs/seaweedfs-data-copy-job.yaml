@@ -6,13 +6,13 @@
 # immediately without waiting — safe for large datasets that take hours to migrate.
 #
 # Two-phase upgrade procedure:
-#   Phase 1 (keep Druid on MinIO, trigger migration):
-#     helm upgrade <release> <chart> --set global.deepStorage.minio=true \
+#   Phase 1 (keep Druid on Seaweedfs, trigger migration):
+#     helm upgrade <release> <chart> --set global.deepStorage.minio=false \
 #       --set global.deepStorage.enableDataMigration=true
 #   Wait for job to complete before Phase 2:
 #     kubectl get job <release>-seaweedfs-s3-seaweedfs-data-copy-job -n <namespace>
 #     kubectl logs -n <namespace> -f job/<release>-seaweedfs-s3-seaweedfs-data-copy-job -c data-copier
-#   Phase 2 (switch Druid to SeaweedFS) — ONLY after job shows Complete:
+#   Phase 2 — ONLY after job shows Complete:
 #     helm upgrade <release> <chart> --set global.deepStorage.minio=false \
 #       --set global.deepStorage.enableDataMigration=false
 #

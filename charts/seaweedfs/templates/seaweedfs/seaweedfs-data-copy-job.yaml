@@ -8,7 +8,10 @@
 # Two-phase upgrade procedure:
 #   Phase 1 (keep Druid on Seaweedfs, trigger migration):
 #     helm upgrade <release> <chart> --set global.deepStorage.minio=false \
-#       --set global.deepStorage.enableDataMigration=true
+#       --set global.deepStorage.enableDataMigration=true \
+#       --set druid.image.minioLegacy=minio:<tag-currently-deployed>
+#   (druid.image.minioLegacy is required as name:tag;
+#    without it the chart fails to render.)
 #   Wait for job to complete before Phase 2:
 #     kubectl get job <release>-seaweedfs-s3-seaweedfs-data-copy-job -n <namespace>
 #     kubectl logs -n <namespace> -f job/<release>-seaweedfs-s3-seaweedfs-data-copy-job -c data-copier

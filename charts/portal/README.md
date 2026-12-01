@@ -9,10 +9,13 @@ This Chart deploys the Layer7 API Developer Portal on a Kubernetes Cluster using
 
 ## Release Notes
 
-## 2.4.10 General Updates
-- Retire Portal Enterprise Container. All remaining capabilities migrated to portal-data and authenticator (RBAC port 8081).
-- Removed portalEnterprise configuration and deployment templates.
+## 2.4.11 General Updates
 - This new version of the chart supports API Portal 5.4.3
+- The Portal Enterprise container has been retired and is no longer deployed. All of its capabilities remain available.
+- The `portalEnterprise` configuration options have been removed from the chart values.
+- MinIO is no longer provided with the chart. SeaweedFS is the analytics storage. If your installation has existing analytics data in MinIO, follow [MINIO-TO-SEAWEEDFS-MIGRATION.md](../../utils/MINIO-TO-SEAWEEDFS-MIGRATION.md) to migrate it: set `enableDataMigration=true` and `druid.image.minioLegacy` to the MinIO image already running in your installation.
+## 2.4.10 General Updates
+- This new version of the chart supports API Portal 5.4.2.6
 
 ## 2.4.9 Documentation
 - Replaced gh-pages Helm install instructions (`helm repo add .../caapim.github.io/...`) with Artifactory OCI (`helm registry login` + `oci://layer7.packages.broadcom.com/charts/portal`)

@@ -124,6 +124,48 @@ portal:
     enabled: true
   # Please set analytics.replicaCount to a minimum of 2
     aggregation: false
+  # Kafka is the messaging backbone for Portal :
+  # Kafka is always deployed and proxied through APIM
+  # the kafka subchart itself is governed by kafka.enabled.
+  kafka:
+    # Kafka Proxy configuration on APIM Gateway (server mode, SNI on :443).
+    proxy:
+      # Internal Kafka bootstrap servers that the proxy forwards traffic to.
+      targetBootstrapServers: "kafka:9092"
+      # Bootstrap listen port on the APIM Gateway (KafkaTcpProxy assertion).
+      listenPort: 9191
+      # Per-broker port = brokerStartPort + nodeId; with kafka.kafka.ordinals.start=1
+      # this yields 9194, 9195, 9196 ... for KRaft brokers internally
+      brokerStartPort: 9193
+      # Hostname advertised to Kafka clients in metadata responses.
+      # Defaults to kafka-proxy-host (the ingress hostname).
+      advertisedHost: ""
+      # Port advertised to Kafka clients. Default 443 for SNI-based routing
+      # through the ingress on standard HTTPS port.
+      advertisedPort: 443
+      # Per-broker hostname pattern for SNI routing. Must contain $(nodeId).
+      # Defaults to kafka-proxy-broker-pattern helper (e.g., dev-portal-kafka-proxy-$(nodeId).example.com).
+      # Leave empty to use the auto-generated default.
+      brokerAddressPattern: ""
+      # Value baked into the enrollment bundle for the tenant Gateway CWP
+      # portal.config.broker.kafka.host. Production policy is "localhost"
+      # the tenant Gateway's Kafka client connects to its local
+      # Kafka Proxy relay; the relay handles upstream TLS / mTLS / SNI /
+      # HTTP CONNECT. The port baked into the bundle is KAFKA_PROXY_LISTEN_PORT
+      configBrokerHost: "localhost"
+
+  # Infrastructure Management — enables intelligence_server for patch management (PMS).
+  infrastructureManagement:
+    enabled: false
+  # Intelligence — enables intelligence-server for third-party agent integration.
+  # IMPORTANT: When intelligence.enabled is true:
+  #   - kafka.kafka.replicaCount should be set to 3 (recommended for production)
+  intelligence:
+    enabled: false
+  # SeaweedFS object storage sub-chart gate.
+  # SeaweedFS should be enabled if infrastructureManagement or analytics enabled.
+  seaweedFs:
+    enabled: true
   # Specify a Gateway v9.x license file via set portal.license.value
   # This bootstraps a license to apim
   # To renew a license toggle license.secretName and specify your new license with helm upgrade

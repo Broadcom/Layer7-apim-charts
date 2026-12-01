@@ -1,5 +1,5 @@
-# Copyright (c) 2026 Broadcom Inc. and its subsidiaries. All Rights Reserved.
 {{- if (or .Values.global.deepStorage.minio .Values.global.deepStorage.enableDataMigration) }}
+# Copyright (c) 2026 Broadcom Inc. and its subsidiaries. All Rights Reserved.
 apiVersion: v1
 kind: ConfigMap
 metadata:

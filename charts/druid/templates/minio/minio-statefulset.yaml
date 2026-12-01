@@ -1,4 +1,5 @@
-{{- if and .Values.global.deepStorage.minio (not .Values.minio.cloudStorage) }}
+# Copyright (c) 2026 Broadcom Inc. and its subsidiaries. All Rights Reserved.
+{{- if and (or .Values.global.deepStorage.minio .Values.global.deepStorage.enableDataMigration) (not .Values.minio.cloudStorage) }}
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
@@ -69,7 +70,7 @@ spec:
         - /usr/bin/docker-entrypoint.sh minio server /opt/data
         {{ end }}
         name: minio
-        image: "{{ .Values.global.portalRepository }}{{ .Values.image.minio }}"
+        image: "{{ .Values.global.portalRepository }}{{ .Values.image.minioLegacy }}"
         imagePullPolicy: "{{ .Values.minio.image.pullPolicy }}"
         {{- if .Values.minio.containerSecurityContext }}
         securityContext: {{- toYaml .Values.minio.containerSecurityContext | nindent 12 }}

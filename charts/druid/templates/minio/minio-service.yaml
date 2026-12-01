@@ -1,4 +1,5 @@
-{{- if .Values.global.deepStorage.minio }}
+# Copyright (c) 2026 Broadcom Inc. and its subsidiaries. All Rights Reserved.
+{{- if (or .Values.global.deepStorage.minio .Values.global.deepStorage.enableDataMigration) }}
 apiVersion: v1
 kind: Service
 metadata:

@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Broadcom Inc. and its subsidiaries. All Rights Reserved.
+# AI assistance has been used to generate some or all contents of this file. That includes, but is not limited to, new code, modifying existing code, stylistic edits.
 # Global values
 global:
   portalRepository: caapim/
@@ -44,12 +46,14 @@ global:
     # Controls which S3 backend Druid uses.
     # false = Druid points at SeaweedFS (http://seaweedfs-s3:8333) — default for fresh installs
     # true  = Druid points at MinIO (http://minio:9000)
-    # Pre-5.4.1 upgraders (5.3.3, 5.4.0) MUST explicitly set this to true in Step 1 of the
-    # upgrade procedure, then set it back to false after migration is verified complete.
-    # See utils/MINIO-TO-SEAWEEDFS-MIGRATION.md for the full upgrade procedure.
+    # Keep false during migration: legacy MinIO is deployed independently by
+    # enableDataMigration, while Druid uses SeaweedFS.
     minio: false
-    # Set to true to create a data migration Job from MinIO to SeaweedFS.
-    # Set back to false after migration is verified complete.
+    # Set to true to create the asynchronous MinIO-to-SeaweedFS migration Job.
+    # Requires minio=false above and a compatible legacy druid.image.minioLegacy override.
+    # Keeps legacy MinIO resources deployed until this flag is disabled.
+    # Helm rejects migration configuration missing either prerequisite.
+    # Set back to false only after copying and verification complete.
     enableDataMigration: false
     # Maximum time in seconds to wait for MinIO and SeaweedFS to become ready (default: 600 = 10 minutes)
     # The migration Job init container checks service accessibility every 10 seconds until ready or timeout
@@ -401,6 +405,8 @@ authenticator:
 #           - authenticator
 #       topologyKey: "kubernetes.io/hostname"
   additionalEnv:
+    # Empty by default. Comma-separated RFC1918/CGNAT/ULA CIDRs; use an override file.
+    SSRF_ALLOWED_CIDRS: ""
 
 dispatcher:
   forceRedeploy: false
@@ -527,48 +533,6 @@ portalData:
 #       topologyKey: "kubernetes.io/hostname"
   additionalEnv:
 
-portalEnterprise:
-  forceRedeploy: false
-  replicaCount: 2
-  javaOptions: -Xms2g -Xmx2g
-  image:
-    pullPolicy: IfNotPresent
-  pdb:
-    create: false
-    maxUnavailable: ""
-    minAvailable: ""
-  strategy:
-    type: RollingUpdate
-    rollingUpdate:
-      maxSurge: 1
-      maxUnavailable: 0
-  # ref: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
-  podAnnotations: {}
-  # ref:https://kubernetes.io/docs/tasks/configure-pod-container/security-context/#set-the-security-context-for-a-pod
-  podSecurityContext: {}
-  # ref:https://kubernetes.io/docs/tasks/configure-pod-container/security-context/#set-the-security-context-for-a-container
-  containerSecurityContext: {}
-  resources:
-    requests:
-      cpu: 250m
-      memory: 2300Mi
-    limits:
-      cpu: 2000m
-      memory: 3072Mi
-# nodeSelector: {}
-# tolerations: []
-# affinity:
-#   podAntiAffinity:
-#     requiredDuringSchedulingIgnoredDuringExecution:
-#     - labelSelector:
-#         matchExpressions:
-#         - key: app
-#           operator: In
-#           values:
-#           - portal-enterprise
-#       topologyKey: "kubernetes.io/hostname"
-  additionalEnv:
-
 tenantProvisioner:
   forceRedeploy: false
   replicaCount: 1
@@ -612,24 +576,23 @@ tenantProvisioner:
   additionalEnv:
 
 image:
-  dispatcher: dispatcher:5.4.2.6
-  apim: ingress:5.4.2.6
-  enterprise: portal-enterprise:5.4.2.6
-  data: portal-data:5.4.2.6
-  tps: tenant-provisioning-service:5.4.2.6
-  analytics: analytics-server:5.4.2.6
-  authenticator: authenticator:5.4.2.6
-  intelligenceServer: intelligence-server:5.4.2.6
-  dbUpgrade: db-upgrade-portal:5.4.2.6
-  rbacUpgrade: db-upgrade-rbac:5.4.2.6
-  upgradeVerify: upgrade-verify:5.4.2.6
-  tlsManager: tls-automator:5.4.2.6
+  dispatcher: dispatcher:5.4.3
+  apim: ingress:5.4.3
+  data: portal-data:5.4.3
+  tps: tenant-provisioning-service:5.4.3
+  analytics: analytics-server:5.4.3
+  authenticator: authenticator:5.4.3
+  intelligenceServer: intelligence-server:5.4.3
+  dbUpgrade: db-upgrade-portal:5.4.3
+  rbacUpgrade: db-upgrade-rbac:5.4.3
+  upgradeVerify: upgrade-verify:5.4.3
+  tlsManager: tls-automator:5.4.3
 
 ##
 ## Subchart Configuration
 ##
 seaweedfs:
-  image: seaweedfs:5.4.2.6
+  image: seaweedfs:5.4.3
   persistence:
     storage:
       seaweedfs: 50Gi
@@ -1149,14 +1112,15 @@ druid:
   #         topologyKey: kubernetes.io/hostname
 
   image:
-    zookeeper: zookeeper:5.4.2.6
-    broker: druid:5.4.2.6
-    coordinator: druid:5.4.2.6
-    middlemanager: druid:5.4.2.6
-    minio: minio:5.4.2.6
-    historical: druid:5.4.2.6
-    kafka: kafka:5.4.2.6
-    ingestion: ingestion-server:5.4.2.6
+    zookeeper: zookeeper:5.4.3
+    broker: druid:5.4.3
+    coordinator: druid:5.4.3
+    middlemanager: druid:5.4.3
+    # Supply the compatible legacy MinIO name:tag when enabling MinIO.
+    minioLegacy: ""
+    historical: druid:5.4.3
+    kafka: kafka:5.4.3
+    ingestion: ingestion-server:5.4.3
 
 
 # Configuration for the custom Kafka subchart.
@@ -1172,8 +1136,8 @@ kafka:
 
   # Image configuration
   image:
-    kafka: kafka:5.4.2.6
-    autoDiscovery: tls-automator:5.4.2.6  # Used for Kafka broker discovery (overridden by parent chart's image.autoDiscovery)
+    kafka: kafka:5.4.3
+    autoDiscovery: tls-automator:5.4.3  # Used for Kafka broker discovery (overridden by parent chart's image.autoDiscovery)
     pullPolicy: IfNotPresent
 
   # Kafka deployment configuration
@@ -1280,7 +1244,7 @@ rabbitmq:
   image:
     registry: caapim
     repository: message-broker
-    tag: "5.4.2.6"
+    tag: "5.4.3"
     pullSecrets:
       - broadcom-apim
   pdb:

@@ -1,5 +1,4 @@
 <!-- Copyright (c) 2026 Broadcom Inc. and its subsidiaries. All Rights Reserved. -->
-<!-- AI assistance has been used to generate some or all contents of this file. That includes, but is not limited to, new code, modifying existing code, stylistic edits. -->
 
 # Layer7 API Developer Portal
 The Layer7 API Developer Portal (API Portal) is part of the Layer7 API Management solution, which consists of API Portal and API Gateway.

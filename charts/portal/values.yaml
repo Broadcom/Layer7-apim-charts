@@ -529,23 +529,23 @@ tenantProvisioner:
   additionalEnv:
 
 image:
-  dispatcher: dispatcher:5.4.1.4
-  apim: ingress:5.4.1
-  enterprise: portal-enterprise:5.4.1
-  data: portal-data:5.4.1
-  tps: tenant-provisioning-service:5.4.1
-  analytics: analytics-server:5.4.1
-  authenticator: authenticator:5.4.1.2
-  dbUpgrade: db-upgrade-portal:5.4.1
-  rbacUpgrade: db-upgrade-rbac:5.4.1
-  upgradeVerify: upgrade-verify:5.4.1
-  tlsManager: tls-automator:5.4.1
+  dispatcher: dispatcher:5.4.1.5
+  apim: ingress:5.4.1.5
+  enterprise: portal-enterprise:5.4.1.5
+  data: portal-data:5.4.1.5
+  tps: tenant-provisioning-service:5.4.1.5
+  analytics: analytics-server:5.4.1.5
+  authenticator: authenticator:5.4.1.5
+  dbUpgrade: db-upgrade-portal:5.4.1.5
+  rbacUpgrade: db-upgrade-rbac:5.4.1.5
+  upgradeVerify: upgrade-verify:5.4.1.5
+  tlsManager: tls-automator:5.4.1.5
 
 ##
 ## Subchart Configuration
 ##
 seaweedfs:
-  image: seaweedfs:5.4.1
+  image: seaweedfs:5.4.1.5
   persistence:
     storage:
       seaweedfs: 50Gi
@@ -978,14 +978,14 @@ druid:
   # affinity: {}
 
   image:
-    zookeeper: zookeeper:5.4.1
-    broker: druid:5.4.1
-    coordinator: druid:5.4.1
-    middlemanager: druid:5.4.1
-    minio: minio:5.4.1
-    historical: druid:5.4.1
-    kafka: kafka:5.4.1
-    ingestion: ingestion-server:5.4.1
+    zookeeper: zookeeper:5.4.1.5
+    broker: druid:5.4.1.5
+    coordinator: druid:5.4.1.5
+    middlemanager: druid:5.4.1.5
+    minio: minio:5.4.1.5
+    historical: druid:5.4.1.5
+    kafka: kafka:5.4.1.5
+    ingestion: ingestion-server:5.4.1.5
 
 
 # Configuration for the custom Kafka subchart
@@ -1002,8 +1002,8 @@ kafka: &kafka_config
 
   # Image configuration
   image:
-    kafka: kafka:5.4.1
-    autoDiscovery: tls-automator:5.4.1  # Used for Kafka broker discovery (overridden by parent chart's image.autoDiscovery)
+    kafka: kafka:5.4.1.5
+    autoDiscovery: tls-automator:5.4.1.5  # Used for Kafka broker discovery (overridden by parent chart's image.autoDiscovery)
     pullPolicy: IfNotPresent
 
   # Kafka deployment configuration
@@ -1170,7 +1170,7 @@ rabbitmq: &rabbitmq_config
   image:
     registry: caapim
     repository: message-broker
-    tag: "5.4.1"
+    tag: "5.4.1.5"
     pullSecrets:
       - broadcom-apim
   pdb:
@@ -1260,8 +1260,8 @@ apim-intelligence:
 
   # Image configuration
   image:
-    autoDiscovery: tls-automator:5.4.1  # Used for Kafka broker discovery init container (Overridden by Jenkins with TAG_TLS_MANAGER)
-    intelligenceServer: intelligence-server:5.4.1.2
+    autoDiscovery: tls-automator:5.4.1.5  # Used for Kafka broker discovery init container (Overridden by Jenkins with TAG_TLS_MANAGER)
+    intelligenceServer: intelligence-server:5.4.1.5
     pullPolicy: IfNotPresent
 
   # RBAC configuration

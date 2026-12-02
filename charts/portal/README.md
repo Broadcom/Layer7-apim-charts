@@ -1,5 +1,4 @@
 <!-- Copyright (c) 2026 Broadcom Inc. and its subsidiaries. All Rights Reserved. -->
-<!-- AI assistance has been used to generate some or all contents of this file. That includes, but is not limited to, new code, modifying existing code, stylistic edits. -->
 
 # Layer7 API Developer Portal
 The Layer7 API Developer Portal (API Portal) is part of the Layer7 API Management solution, which consists of API Portal and API Gateway.
@@ -9,6 +8,11 @@ This Chart deploys the Layer7 API Developer Portal on a Kubernetes Cluster using
 
 ## Release Notes
 
+## 2.4.11 General Updates
+- This new version of the chart supports API Portal 5.4.3
+- The Portal Enterprise container has been retired and is no longer deployed. All of its capabilities remain available.
+- The `portalEnterprise` configuration options have been removed from the chart values.
+- MinIO is no longer provided with the chart. SeaweedFS is the analytics storage. If your installation has existing analytics data in MinIO, follow [MINIO-TO-SEAWEEDFS-MIGRATION.md](../../utils/MINIO-TO-SEAWEEDFS-MIGRATION.md) to migrate it: set `enableDataMigration=true` and `druid.image.minioLegacy` to the MinIO image already running in your installation.
 ## 2.4.10 General Updates
 - This new version of the chart supports API Portal 5.4.2.6
 
@@ -516,6 +520,7 @@ When `ingress.gatewayAPI.create` is `true`, the chart auto-generates one TLS pas
 | `authenticator.pdb.maxUnavailable`                             | Maximum number of simultaneous unavailable pods                                                                              | `not set`                                                    |
 | `authenticator.pdb.minAvailable`                               | Minimum number of available pods                                                                                             | `1`                                                          |
 | `authenticator.podAnnotations`                                 | authenticator pod annotations settings.                                                                                      | `{} evaluated as a template`                                 |
+| `authenticator.additionalEnv.SSRF_ALLOWED_CIDRS`               | Comma-separated RFC1918/CGNAT/ULA CIDRs allowed for private identity providers. See [Private identity providers](#private-identity-providers) | `""`                                                         |
 | `authenticator.podSecurityContext`                             | authenticator pod's security context settings. Overrides global.podSecurityContext settings                                  | `{} evaluated as a template`                                 |
 | `authenticator.containerSecurityContext`                       | authenticator container's security context settings. Overrides global.containerSecurityContext settings                      | `{} evaluated as a template`                                 |
 | `authenticator.strategy`                                       | Update strategy                                                                                                              | `{} evaluated as a template`                                 |
@@ -568,23 +573,6 @@ When `ingress.gatewayAPI.create` is `true`, the chart auto-generates one TLS pas
 | `portalData.podAnnotations`                                    | Portal-data pod annotations settings.                                                                                        | `{} evaluated as a template`                                 |
 | `portalData.podSecurityContext`                                | Portal-data pod's security context settings. Overrides global.podSecurityContext settings                                    | `{} evaluated as a template`                                 |
 | `portalData.containerSecurityContext`                          | Portal-data container's security context settings. Overrides global.containerSecurityContext settings                        | `{} evaluated as a template`                                 |
-| `portalEnterprise.forceRedeploy`                               | Force redeployment during helm upgrade whether there is a change or not                                                      | `false`                                                      |
-| `portalEnterprise.replicaCount`                                | Number of portal-enterprise nodes                                                                                            | `1`                                                          |
-| `portalEnterprise.javaOptions`                                 | Java Options to pass in                                                                                                      | `-Xms2g -Xmx2g`                                              |
-| `portalEnterprise.image.pullPolicy`                            | Portal enterprise image pull policy                                                                                          | `IfNotPresent`                                               |
-| `portalEnterprise.pdb.create`                                  | Create PodDisruptionBudget (PDB) object                                                                                      | `false`                                                      |
-| `portalEnterprise.pdb.maxUnavailable`                          | Maximum number of simultaneous unavailable pods                                                                              | `not set`                                                    |
-| `portalEnterprise.pdb.minAvailable`                            | Minimum number of available pods                                                                                             | `1`                                                          |
-| `portalEnterprise.strategy`                                    | Update strategy                                                                                                              | `{} evaluated as a template`                                 |
-| `portalEnterprise.resources`                                   | Resource request/limits                                                                                                      | `{} evaluated as a template`                                 |
-| `portalEnterprise.nodeSelector`                                | Node labels for pod assignment                                                                                               | `{} evaluated as a template`                                 |
-| `portalEnterprise.tolerations`                                 | Pod tolerations for pod assignment                                                                                           | `{} evaluated as a template`                                 |
-| `portalEnterprise.affinity`                                    | Affinity for pod assignment                                                                                                  | `{} evaluated as a template`                                 |
-| `portalEnterprise.additionalLabels`                            | A list of custom key: value labels                                                                                           | `not set`                                                    |
-| `portalEnterprise.podAnnotations`                              | Portal enterprise pod annotations settings.                                                                                  | `{} evaluated as a template`                                 |
-| `portalEnterprise.podSecurityContext`                          | Portal enterprise pod's security context settings. Overrides global.podSecurityContext settings                              | `{} evaluated as a template`                                 |
-| `portalEnterprise.containerSecurityContext`                    | Portal enterprise container's security context settings. Overrides global.containerSecurityContext settings                  | `{} evaluated as a template`                                 |
-| `portalEnterprise.forceRedeploy`                               | Force redeployment during helm upgrade whether there is a change or not                                                      | `false`                                                      |
 | `tenantProvisioner.forceRedeploy`                              | Force redeployment during helm upgrade whether there is a change or not                                                      | `false`                                                      |
 | `tenantProvisioner.replicaCount`                               | Number of tenant provisioner nodes                                                                                           | `1`                                                          |
 | `tenantProvisioner.javaOptions`                                | Java Options to pass in                                                                                                      | `-Xms512m -Xmx512m`                                          |
@@ -616,18 +604,18 @@ When `ingress.gatewayAPI.create` is `true`, the chart auto-generates one TLS pas
 #### Common configurations across multiple containers
 | Parameter                                                              | Description                                                                                                                                  | Default      | Container                                                                           |
 |------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------|--------------|-------------------------------------------------------------------------------------|
-| `<container>.additionalEnv.DATABASE_POOL_MINPOOLSIZE`                  | Minimum number of Connections a pool will maintain at any given time                                                                         | `5`          | `portalData`, `portalEnterprise`, `tenantProvisioner`, `analytics`,`ingress` |
-| `<container>.additionalEnv.DATABASE_POOL_MAXPOOLSIZE`                  | Maximum number of Connections a pool will maintain at any given time                                                                         | `30`         | `portalData`, `portalEnterprise`, `tenantProvisioner`, `analytics`,`ingress` |
-| `<container>.additionalEnv.DATABASE_POOL_CHECKOUTTIMEOUT`              | The number of milliseconds a client calling getConnection() will wait for a Connection to be checked-in or acquired when the pool is exhausted | `30000 (ms)` | `portalData`, `portalEnterprise`, `tenantProvisioner`, `analytics`,`ingress` |
-| `<container>.additionalEnv.DATABASE_POOL_MAXSTATEMENTSPERCONNECTION`   | The number of PreparedStatements to be cached for a single pooled Connection                                                                 | `50`         | `portalData`, `portalEnterprise`, `tenantProvisioner`, `analytics`,`ingress` |
-| `<container>.additionalEnv.DATABASE_POOL_IDLECONNECTIONTESTPERIOD`     | Test all idle, pooled but unchecked-out connections, every this number of seconds                                                            | `60 seconds` | `portalData`, `portalEnterprise`, `tenantProvisioner`, `analytics`,`ingress` |
-| `<container>.additionalEnv.DATABASE_POOL_INITIALPOOLSIZE`              | Number of Connections a pool will try to acquire upon startup                                                                                | `5`          | `portalData`, `portalEnterprise`, `tenantProvisioner`, `analytics`,`ingress` |
-| `<container>.additionalEnv.DATABASE_POOL_MAXSTATEMENTS`                | The size of global PreparedStatement cache                                                                                                   | `300`        | `portalData`, `portalEnterprise`, `tenantProvisioner`, `analytics`,`ingress`, |
-| `<container>.additionalEnv.DATABASE_POOL_MAXCONNECTIONAGE`             | A Connection older than maxConnectionAge will be destroyed and purged from the pool                                                          | `0 seconds`  | `portalData`, `portalEnterprise`, `tenantProvisioner`, `analytics`,`ingress` |
-| `<container>.additionalEnv.DATABASE_POOL_MAXIDLETIME`                  | Seconds a Connection can remain pooled but unused before being discarded.                                                                    | `0 seconds`  | `portalData`, `portalEnterprise`, `tenantProvisioner`, `analytics`,`ingress` |
-| `<container>.additionalEnv.DATABASE_POOL_MAXIDLETIMEEXCESSCONNECTIONS` | Number of seconds that Connections in excess of minPoolSize should be permitted to remain idle in the pool before being culled               | `0 seconds`  | `portalData`, `portalEnterprise`, `tenantProvisioner`, `analytics`,`ingress` |
-| `<container>.additionalEnv.DATABASE_POOL_SOCKETTIMEOUT`                | The number of milliseconds on network socket operations specified as socketTimeout property in the JDBC URL. Value 0 means no timeout.      | `120000 (ms)`| `portalData`, `portalEnterprise`, `tenantProvisioner`,`ingress` |
-| `<container>.additionalEnv.DATABASE_POOL_CONNECTTIMEOUT`               | The number of milliseconds timeout for socket connect specified as connectTimeout property in the JDBC URL.  Value 0 means no timeout.      | `10000 (ms)` | `portalData`, `portalEnterprise`, `tenantProvisioner`, `analytics`,`ingress` |
+| `<container>.additionalEnv.DATABASE_POOL_MINPOOLSIZE`                  | Minimum number of Connections a pool will maintain at any given time                                                                         | `5`          | `portalData`, `tenantProvisioner`, `analytics`, `ingress` |
+| `<container>.additionalEnv.DATABASE_POOL_MAXPOOLSIZE`                  | Maximum number of Connections a pool will maintain at any given time                                                                         | `30`         | `portalData`, `tenantProvisioner`, `analytics`, `ingress` |
+| `<container>.additionalEnv.DATABASE_POOL_CHECKOUTTIMEOUT`              | The number of milliseconds a client calling getConnection() will wait for a Connection to be checked-in or acquired when the pool is exhausted | `30000 (ms)` | `portalData`, `tenantProvisioner`, `analytics`, `ingress` |
+| `<container>.additionalEnv.DATABASE_POOL_MAXSTATEMENTSPERCONNECTION`   | The number of PreparedStatements to be cached for a single pooled Connection                                                                 | `50`         | `portalData`, `tenantProvisioner`, `analytics`, `ingress` |
+| `<container>.additionalEnv.DATABASE_POOL_IDLECONNECTIONTESTPERIOD`     | Test all idle, pooled but unchecked-out connections, every this number of seconds                                                            | `60 seconds` | `portalData`, `tenantProvisioner`, `analytics`, `ingress` |
+| `<container>.additionalEnv.DATABASE_POOL_INITIALPOOLSIZE`              | Number of Connections a pool will try to acquire upon startup                                                                                | `5`          | `portalData`, `tenantProvisioner`, `analytics`, `ingress` |
+| `<container>.additionalEnv.DATABASE_POOL_MAXSTATEMENTS`                | The size of global PreparedStatement cache                                                                                                   | `300`        | `portalData`, `tenantProvisioner`, `analytics`, `ingress` |
+| `<container>.additionalEnv.DATABASE_POOL_MAXCONNECTIONAGE`             | A Connection older than maxConnectionAge will be destroyed and purged from the pool                                                          | `0 seconds`  | `portalData`, `tenantProvisioner`, `analytics`, `ingress` |
+| `<container>.additionalEnv.DATABASE_POOL_MAXIDLETIME`                  | Seconds a Connection can remain pooled but unused before being discarded.                                                                    | `0 seconds`  | `portalData`, `tenantProvisioner`, `analytics`, `ingress` |
+| `<container>.additionalEnv.DATABASE_POOL_MAXIDLETIMEEXCESSCONNECTIONS` | Number of seconds that Connections in excess of minPoolSize should be permitted to remain idle in the pool before being culled               | `0 seconds`  | `portalData`, `tenantProvisioner`, `analytics`, `ingress` |
+| `<container>.additionalEnv.DATABASE_POOL_SOCKETTIMEOUT`                | The number of milliseconds on network socket operations specified as socketTimeout property in the JDBC URL. Value 0 means no timeout.      | `120000 (ms)`| `portalData`, `tenantProvisioner`, `ingress` |
+| `<container>.additionalEnv.DATABASE_POOL_CONNECTTIMEOUT`               | The number of milliseconds timeout for socket connect specified as connectTimeout property in the JDBC URL.  Value 0 means no timeout.      | `10000 (ms)` | `portalData`, `tenantProvisioner`, `analytics`, `ingress` |
 
 #### Authenticator specific configurations
 | Parameter                                                           | Description                                                                                                                                   | Default       |
@@ -842,7 +830,6 @@ Portal Analytics
 |-------------------------------------------|----------------------------------------------------------------------------------------------------------------------|-------------------------------------|
 | `image.dispatcher` | dispatcher image | `dispatcher:5.4.1.3`                |
 | `image.apim` | APIM ingress image | `ingress:5.4.1`                     |
-| `image.enterprise` | portal-enterprise image | `portal-enterprise:5.4.1`           |
 | `image.data` | portal-data image | `portal-data:5.4.1`                 |
 | `image.tps` | tenant provisioner image | `tenant-provisioning-service:5.4.1` |
 | `image.analytics` | Analytics image | `analytics-server:5.4.1`            |
@@ -911,7 +898,7 @@ By default `portal.seaweedFs.enabled: true` matches the default `portal.analytic
 | `portal.seaweedFs.enabled` | Deploy the SeaweedFS subchart. Required when analytics or infrastructure management is enabled. | `true` |
 | `portal.analytics.enabled` | Enable analytics features (Druid stack) | `true` |
 | `global.deepStorage.minio` | Use Minio instead of SeaweedFS for deep storage | `false` |
-| `global.deepStorage.enableDataMigration` | Enable data migration from Minio to SeaweedFS | `true` |
+| `global.deepStorage.enableDataMigration` | Enable the asynchronous migration Job; keeps legacy MinIO deployed while requiring `global.deepStorage.minio=false` and a nonblank `druid.image.minioLegacy`, otherwise chart rendering fails | `false` |
 | `global.deepStorage.analytics.bucketName` | S3 bucket name for analytics data | `api-metrics` |
 | `seaweedfs.replicaCount` | Number of SeaweedFS replicas | `1` |
 | `seaweedfs.persistence.storage.seaweedfs` | SeaweedFS PVC Size | `50Gi` |
@@ -945,6 +932,7 @@ The following table lists the configured parameters of the Druid Subchart:
 | `druid.minio.pdb.maxUnavailable` | Maximum number of simultaneous unavailable pods   | `not set` |
 | `druid.minio.pdb.minAvailable` | Minimum number of available pods   | `not set` |
 | `druid.minio.replicaCount` | Number of minio nodes. Minio replication count cannot be changed after Portal is installed.  | `1` |
+| `druid.image.minioLegacy` | Compatible legacy MinIO image, excluding `global.portalRepository`; supply when enabling MinIO. No image is selected by default. The old `druid.image.minio` key is ignored; explicitly set this new key for migration. | `""` |
 | `druid.minio.image.pullPolicy`| Minio image pull policy   | `IfNotPresent` |
 | `druid.minio.auth.secretName` | The name of the secret that stores Minio Credentials   | `true` |
 | `druid.minio.auth.access_key` | Minio access key   | `auto-generated` |
@@ -1068,7 +1056,7 @@ The following table lists the configured parameters of the Druid Subchart
 | `druid.image.broker`        | Broker image        | `druid:5.4.1`            |
 | `druid.image.coordinator`   | Coordinator         | `druid:5.4.1`            |
 | `druid.image.middlemanager` | Middlemanager image | `druid:5.4.1`            |
-| `druid.image.minio`         | Minio image         | `minio:5.4.1`            |
+| `druid.image.minioLegacy` | Compatible legacy MinIO image, excluding `global.portalRepository`; the old `druid.image.minio` key is ignored. | `""` |
 | `druid.image.historical`    | Historical image    | `druid:5.4.1`            |
 | `druid.image.kafka`         | Kafka image         | `kafka:5.4.1`            |
 | `druid.image.ingestion`     | Ingestion image     | `ingestion-server:5.4.1` |
@@ -1360,3 +1348,33 @@ $ kubectl scale statefulset <release-name>-mysql --replicas=<replica_count>
 Copyright (c) 2025 CA, A Broadcom Company. All rights reserved.
 
 This software may be modified and distributed under the terms of the MIT license. See the [LICENSE](https://github.com/CAAPIM/apim-charts/blob/stable/LICENSE) file for details.
+
+
+## Private identity providers
+
+With an authenticator build containing the DE686037 deployment policy, use a values override file:
+
+```yaml
+authenticator:
+  additionalEnv:
+    SSRF_ALLOWED_CIDRS: "10.20.30.15/32,fd12:3456::/32"
+```
+
+Both values files default this setting to `""`. Only literal RFC1918, CGNAT and ULA CIDRs are
+eligible; broad ranges containing other address classes, nonzero host bits and malformed/empty
+list entries fail authenticator startup. HTTPS and trusted certificates remain mandatory.
+The setting does not bypass TLS trust or egress rules. Prefer narrow exceptions for actual IdPs.
+
+Set `image.authenticator` to the compatible approved build; the setting is not implemented by
+older images. Coordinate the companion Portal error-mapping build as well.
+
+The authenticator Pod template includes `checksum/authenticator-config`, derived from its rendered
+ConfigMap. A configuration change therefore triggers rollout; an unchanged render has an unchanged
+checksum. Existing user annotations and `forceRedeploy` behavior are retained. The checksum annotation
+is reserved. Do not put `SSRF_ALLOWED_CIDRS` in `authenticator.additionalSecret`; rendering rejects that
+conflict. Remove any competing JVM/command-line property override as well.
+
+Revoke an exception by explicitly setting `SSRF_ALLOWED_CIDRS: ""` in the effective override file.
+Deleting the key alone can retain the previous value with `--reuse-values` or pipeline deep merges.
+Inspect the rendered upgrade and wait for all replicas to adopt the new policy. Existing sessions
+are not revoked. Use a file for comma-separated CIDRs rather than unescaped Helm `--set` values.

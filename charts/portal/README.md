@@ -897,7 +897,7 @@ By default `portal.seaweedFs.enabled: true` matches the default `portal.analytic
 | `portal.seaweedFs.enabled` | Deploy the SeaweedFS subchart. Required when analytics or infrastructure management is enabled. | `true` |
 | `portal.analytics.enabled` | Enable analytics features (Druid stack) | `true` |
 | `global.deepStorage.minio` | Use Minio instead of SeaweedFS for deep storage | `false` |
-| `global.deepStorage.enableDataMigration` | Enable data migration from Minio to SeaweedFS | `true` |
+| `global.deepStorage.enableDataMigration` | Enable the asynchronous migration Job; keeps legacy MinIO deployed while requiring `global.deepStorage.minio=false` and a nonblank `druid.image.minioLegacy`, otherwise chart rendering fails | `false` |
 | `global.deepStorage.analytics.bucketName` | S3 bucket name for analytics data | `api-metrics` |
 | `seaweedfs.replicaCount` | Number of SeaweedFS replicas | `1` |
 | `seaweedfs.persistence.storage.seaweedfs` | SeaweedFS PVC Size | `50Gi` |
@@ -931,6 +931,7 @@ The following table lists the configured parameters of the Druid Subchart:
 | `druid.minio.pdb.maxUnavailable` | Maximum number of simultaneous unavailable pods   | `not set` |
 | `druid.minio.pdb.minAvailable` | Minimum number of available pods   | `not set` |
 | `druid.minio.replicaCount` | Number of minio nodes. Minio replication count cannot be changed after Portal is installed.  | `1` |
+| `druid.image.minioLegacy` | Compatible legacy MinIO image, excluding `global.portalRepository`; supply when enabling MinIO. No image is selected by default. The old `druid.image.minio` key is ignored; explicitly set this new key for migration. | `""` |
 | `druid.minio.image.pullPolicy`| Minio image pull policy   | `IfNotPresent` |
 | `druid.minio.auth.secretName` | The name of the secret that stores Minio Credentials   | `true` |
 | `druid.minio.auth.access_key` | Minio access key   | `auto-generated` |
@@ -1054,7 +1055,7 @@ The following table lists the configured parameters of the Druid Subchart
 | `druid.image.broker`        | Broker image        | `druid:5.4.1`            |
 | `druid.image.coordinator`   | Coordinator         | `druid:5.4.1`            |
 | `druid.image.middlemanager` | Middlemanager image | `druid:5.4.1`            |
-| `druid.image.minio`         | Minio image         | `minio:5.4.1`            |
+| `druid.image.minioLegacy` | Compatible legacy MinIO image, excluding `global.portalRepository`; the old `druid.image.minio` key is ignored. | `""` |
 | `druid.image.historical`    | Historical image    | `druid:5.4.1`            |
 | `druid.image.kafka`         | Kafka image         | `kafka:5.4.1`            |
 | `druid.image.ingestion`     | Ingestion image     | `ingestion-server:5.4.1` |

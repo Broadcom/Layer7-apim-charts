@@ -35,13 +35,13 @@ Compared to the [Gateway chart](../../../ingress/gateway-chart/gateway/), the Po
 
 1. **Gateway API CRDs** must be installed. These are typically bundled with your Gateway controller. To install them separately, see the [Gateway API releases](https://github.com/kubernetes-sigs/gateway-api/releases)
 2. A **GatewayClass** must be available (see [GatewayClass](../../readme.md#gatewayclass))
-3. A **Gateway controller** must be running (Contour or Envoy Gateway)
+3. A **Gateway controller** must be running (Envoy Gateway)
 
 ---
 
 ## Example 1: Default Configuration (no changes required)
 
-When the chart is installed with defaults, no Gateway API resources are created. The existing Ingress v1 / Contour HTTPProxy configuration continues to work unchanged.
+When the chart is installed with defaults, no Gateway API resources are created. The existing Ingress v1 configuration continues to work unchanged.
 
 ```yaml
 # Default values -- no Gateway API resources are deployed
@@ -52,7 +52,7 @@ ingress:
 
 ---
 
-## Example 2: Create a Gateway (Contour)
+## Example 2: Create a Gateway (Envoy Gateway)
 
 The chart creates a Gateway with TLS passthrough listeners and auto-generates all TLSRoutes.
 
@@ -65,7 +65,7 @@ ingress:
     - tenant2
   gatewayAPI:
     create: true
-    gatewayClassName: contour
+    gatewayClassName: eg
 ```
 
 To request a specific load balancer IP, use the `addresses` field:
@@ -76,7 +76,7 @@ ingress:
     gatewayAPI: true
   gatewayAPI:
     create: true
-    gatewayClassName: contour
+    gatewayClassName: eg
     addresses:
       - type: IPAddress
         value: "10.0.0.100"
@@ -86,30 +86,13 @@ ingress:
 - A **Gateway** resource is created with a TLS passthrough listener (protocol `TLS`, port 443, mode `Passthrough`) for every unique portal hostname
 - A separate **TLSRoute** is created for each fixed portal service (default tenant, tssg-public, analytics, pssg-enroll, pssg-sync, pssg-sso, broker)
 - Additional **TLSRoutes** are created for each entry in `ingress.tenantIds` -- each one routes `<tenantId>.<portal.domain>` to `dispatcher:443`
-- Kubernetes Ingress and Contour HTTPProxy resources can coexist alongside Gateway API resources for gradual migration
+- Kubernetes Ingress resources can coexist alongside Gateway API resources for gradual migration
 
-The `ingress.tenantIds` list is shared between all ingress types. When you add a tenant to this list, the corresponding TLSRoute (or Ingress rule, or HTTPProxy) is automatically created regardless of which ingress approaches are active.
-
----
-
-## Example 3: Create a Gateway (Envoy Gateway)
-
-```yaml
-ingress:
-  type:
-    gatewayAPI: true
-  tenantIds:
-    - tenant1
-  gatewayAPI:
-    create: true
-    gatewayClassName: eg
-```
-
-The configuration is identical to Contour -- only the `gatewayClassName` changes.
+The `ingress.tenantIds` list is shared between all ingress types. When you add a tenant to this list, the corresponding TLSRoute (or Ingress rule) is automatically created regardless of which ingress approaches are active.
 
 ---
 
-## Example 4: Using an Existing Gateway
+## Example 3: Using an Existing Gateway
 
 When a Gateway resource already exists (e.g. shared with the Gateway chart), set `gatewayAPI.create: false` and provide a reference.
 
@@ -135,7 +118,7 @@ See [Shared Gateway](../../readme.md#shared-gateway) for a complete shared Gatew
 
 ---
 
-## Example 5: With Custom Routes
+## Example 4: With Custom Routes
 
 Custom routes allow routing additional hostnames to specific portal backend services.
 
@@ -151,14 +134,14 @@ ingress:
       port: 443
   gatewayAPI:
     create: true
-    gatewayClassName: contour
+    gatewayClassName: eg
 ```
 
 This creates an additional TLSRoute for `custom-app.<portal.domain>` routing to `dispatcher:443`, alongside all the standard auto-generated routes.
 
 ---
 
-## Example 6: Coexistence During Migration
+## Example 5: Coexistence During Migration
 
 All ingress types can be enabled simultaneously. This allows a gradual DNS migration without a hard cutover:
 
@@ -166,7 +149,6 @@ All ingress types can be enabled simultaneously. This allows a gradual DNS migra
 ingress:
   type:
     kubernetes: true
-    contour: true
     gatewayAPI: true
   tenantIds:
     - tenant1
@@ -175,7 +157,7 @@ ingress:
     nginx.ingress.kubernetes.io/ssl-passthrough: "true"
   gatewayAPI:
     create: true
-    gatewayClassName: contour
+    gatewayClassName: eg
 ```
 
 Once DNS has been migrated to the Gateway API endpoints, disable the old ingress types:
@@ -184,11 +166,10 @@ Once DNS has been migrated to the Gateway API endpoints, disable the old ingress
 ingress:
   type:
     kubernetes: false
-    contour: false
     gatewayAPI: true
 ```
 
-> **Note:** Switching between ingress controllers (e.g. changing `ingressClassName` from `nginx` to `contour`) uses a different load balancer with a different address. Unlike enabling an additional ingress type (which coexists), changing the `ingressClassName` is a hard cutover. Plan this change for a maintenance window and update DNS records accordingly. See [Migration](../../readme.md#migration) for details.
+> **Note:** Switching between ingress controllers (e.g. changing `ingressClassName` from `nginx` to Envoy Gateway) uses a different load balancer with a different address. Unlike enabling an additional ingress type (which coexists), changing the `ingressClassName` is a hard cutover. Plan this change for a maintenance window and update DNS records accordingly. See [Migration](../../readme.md#migration) for details.
 
 ---
 

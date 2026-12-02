@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Broadcom Inc. and its subsidiaries. All Rights Reserved.
+# EnvoyProxy config for the built-in Envoy Gateway (ingress.createEnvoyGateway). Referenced by the GatewayClass parametersRef.
+{{- if and .Values.ingress.createEnvoyGateway .Values.ingress.type.gatewayAPI .Values.ingress.gatewayAPI.create }}
+{{- if $.Capabilities.APIVersions.Has "gateway.networking.k8s.io/v1" }}
+{{- /* LoadBalancer IP: ingress.envoyProxy.loadBalancerIP, else the first IPAddress in ingress.gatewayAPI.addresses */}}
+{{- $lbIP := .Values.ingress.envoyProxy.loadBalancerIP }}
+{{- if not $lbIP }}
+{{- range .Values.ingress.gatewayAPI.addresses }}
+{{- if and (not $lbIP) (eq (.type | default "IPAddress") "IPAddress") }}
+{{- $lbIP = .value }}
+{{- end }}
+{{- end }}
+{{- end }}
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+  name: {{ include "portal.gatewayAPI.gatewayClassName" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: {{ template "portal.name" . }}
+    chart: {{ template "portal.chart" . }}
+    release: {{ .Release.Name }}
+    heritage: {{ .Release.Service }}
+spec:
+  provider:
+    type: Kubernetes
+    kubernetes:
+      envoyDeployment:
+        replicas: {{ .Values.ingress.envoyProxy.replicas }}
+      {{- if or $lbIP .Values.ingress.envoyProxy.service.annotations }}
+      envoyService:
+        type: LoadBalancer
+        {{- if $lbIP }}
+        loadBalancerIP: {{ $lbIP | quote }}
+        {{- end }}
+        {{- with .Values.ingress.envoyProxy.service.annotations }}
+        annotations:
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
+      {{- end }}
+{{- end }}
+{{- end }}

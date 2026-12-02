@@ -14,5 +14,8 @@ dependencies:
 - name: ingress-nginx
   repository: https://kubernetes.github.io/ingress-nginx/
   version: 4.15.1
-digest: sha256:8b073ebbb9004430c2dfc793fe21d50665a221d2e88ca60669ce44db5486744a
-generated: "2026-11-16T17:18:35.911442+05:30"
+- name: gateway-helm
+  repository: oci://registry-1.docker.io/envoyproxy
+  version: 1.10.0
+digest: sha256:4f083d5f571d5d897a60859242d2db41d217641ce92242f1f448b1e140c96a63
+generated: "2026-11-29T14:40:31.938906+05:30"

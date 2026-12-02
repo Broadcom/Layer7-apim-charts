@@ -1,0 +1,1447 @@
+apiVersion: v1
+items:
+- apiVersion: gateway.networking.k8s.io/v1
+  kind: Gateway
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: ps673659contour-portal
+      meta.helm.sh/release-namespace: ps673659contour
+    creationTimestamp: "2026-10-29T11:57:41Z"
+    generation: 3
+    labels:
+      app: portal
+      app.kubernetes.io/managed-by: Helm
+      chart: portal-2.4.8
+      heritage: Helm
+      release: ps673659contour-portal
+    name: portal-gateway
+    namespace: ps673659contour
+    resourceVersion: "1796009373028303010"
+    uid: 0478bb5d-80d0-46c4-a0c5-7730d69ebf51
+  spec:
+    gatewayClassName: contour-ps673659contour
+    listeners:
+    - allowedRoutes:
+        namespaces:
+          from: Same
+      hostname: apim-ps673659contour.contour.gke-us-west-1-cluster.apim.broadcom.net
+      name: tls-0
+      port: 443
+      protocol: TLS
+      tls:
+        mode: Passthrough
+    - allowedRoutes:
+        namespaces:
+          from: Same
+      hostname: ps673659contour-ssg.contour.gke-us-west-1-cluster.apim.broadcom.net
+      name: tls-1
+      port: 443
+      protocol: TLS
+      tls:
+        mode: Passthrough
+    - allowedRoutes:
+        namespaces:
+          from: Same
+      hostname: ps673659contour-analytics.contour.gke-us-west-1-cluster.apim.broadcom.net
+      name: tls-2
+      port: 443
+      protocol: TLS
+      tls:
+        mode: Passthrough
+    - allowedRoutes:
+        namespaces:
+          from: Same
+      hostname: ps673659contour-enroll.contour.gke-us-west-1-cluster.apim.broadcom.net
+      name: tls-3
+      port: 443
+      protocol: TLS
+      tls:
+        mode: Passthrough
+    - allowedRoutes:
+        namespaces:
+          from: Same
+      hostname: ps673659contour-sync.contour.gke-us-west-1-cluster.apim.broadcom.net
+      name: tls-4
+      port: 443
+      protocol: TLS
+      tls:
+        mode: Passthrough
+    - allowedRoutes:
+        namespaces:
+          from: Same
+      hostname: ps673659contour-sso.contour.gke-us-west-1-cluster.apim.broadcom.net
+      name: tls-5
+      port: 443
+      protocol: TLS
+      tls:
+        mode: Passthrough
+    - allowedRoutes:
+        namespaces:
+          from: Same
+      hostname: ps673659contour-broker.contour.gke-us-west-1-cluster.apim.broadcom.net
+      name: tls-6
+      port: 443
+      protocol: TLS
+      tls:
+        mode: Passthrough
+    - allowedRoutes:
+        namespaces:
+          from: Same
+      hostname: ps673659contour-kafka-proxy.contour.gke-us-west-1-cluster.apim.broadcom.net
+      name: tls-7
+      port: 443
+      protocol: TLS
+      tls:
+        mode: Passthrough
+    - allowedRoutes:
+        namespaces:
+          from: Same
+      hostname: ps673659contour-kafka-proxy-1.contour.gke-us-west-1-cluster.apim.broadcom.net
+      name: tls-8
+      port: 443
+      protocol: TLS
+      tls:
+        mode: Passthrough
+    - allowedRoutes:
+        namespaces:
+          from: Same
+      hostname: t0-ps673659contour.contour.gke-us-west-1-cluster.apim.broadcom.net
+      name: tls-9
+      port: 443
+      protocol: TLS
+      tls:
+        mode: Passthrough
+    - allowedRoutes:
+        namespaces:
+          from: Same
+      hostname: t1-ps673659contour.contour.gke-us-west-1-cluster.apim.broadcom.net
+      name: tls-10
+      port: 443
+      protocol: TLS
+      tls:
+        mode: Passthrough
+  status:
+    addresses:
+    - type: IPAddress
+      value: 10.208.54.57
+    conditions:
+    - lastTransitionTime: "2026-11-30T03:29:33Z"
+      message: Gateway is accepted
+      observedGeneration: 3
+      reason: Accepted
+      status: "True"
+      type: Accepted
+    - lastTransitionTime: "2026-11-30T03:29:33Z"
+      message: Valid Gateway
+      observedGeneration: 3
+      reason: Programmed
+      status: "True"
+      type: Programmed
+    listeners:
+    - attachedRoutes: 0
+      conditions:
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Valid listener
+        observedGeneration: 3
+        reason: Programmed
+        status: "True"
+        type: Programmed
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener accepted
+        observedGeneration: 3
+        reason: Accepted
+        status: "True"
+        type: Accepted
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener references resolved
+        observedGeneration: 3
+        reason: ResolvedRefs
+        status: "True"
+        type: ResolvedRefs
+      name: tls-2
+      supportedKinds:
+      - group: gateway.networking.k8s.io
+        kind: TLSRoute
+      - group: gateway.networking.k8s.io
+        kind: TCPRoute
+    - attachedRoutes: 0
+      conditions:
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Valid listener
+        observedGeneration: 3
+        reason: Programmed
+        status: "True"
+        type: Programmed
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener accepted
+        observedGeneration: 3
+        reason: Accepted
+        status: "True"
+        type: Accepted
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener references resolved
+        observedGeneration: 3
+        reason: ResolvedRefs
+        status: "True"
+        type: ResolvedRefs
+      name: tls-4
+      supportedKinds:
+      - group: gateway.networking.k8s.io
+        kind: TLSRoute
+      - group: gateway.networking.k8s.io
+        kind: TCPRoute
+    - attachedRoutes: 0
+      conditions:
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Valid listener
+        observedGeneration: 3
+        reason: Programmed
+        status: "True"
+        type: Programmed
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener accepted
+        observedGeneration: 3
+        reason: Accepted
+        status: "True"
+        type: Accepted
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener references resolved
+        observedGeneration: 3
+        reason: ResolvedRefs
+        status: "True"
+        type: ResolvedRefs
+      name: tls-5
+      supportedKinds:
+      - group: gateway.networking.k8s.io
+        kind: TLSRoute
+      - group: gateway.networking.k8s.io
+        kind: TCPRoute
+    - attachedRoutes: 0
+      conditions:
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Valid listener
+        observedGeneration: 3
+        reason: Programmed
+        status: "True"
+        type: Programmed
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener accepted
+        observedGeneration: 3
+        reason: Accepted
+        status: "True"
+        type: Accepted
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener references resolved
+        observedGeneration: 3
+        reason: ResolvedRefs
+        status: "True"
+        type: ResolvedRefs
+      name: tls-7
+      supportedKinds:
+      - group: gateway.networking.k8s.io
+        kind: TLSRoute
+      - group: gateway.networking.k8s.io
+        kind: TCPRoute
+    - attachedRoutes: 0
+      conditions:
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Valid listener
+        observedGeneration: 3
+        reason: Programmed
+        status: "True"
+        type: Programmed
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener accepted
+        observedGeneration: 3
+        reason: Accepted
+        status: "True"
+        type: Accepted
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener references resolved
+        observedGeneration: 3
+        reason: ResolvedRefs
+        status: "True"
+        type: ResolvedRefs
+      name: tls-9
+      supportedKinds:
+      - group: gateway.networking.k8s.io
+        kind: TLSRoute
+      - group: gateway.networking.k8s.io
+        kind: TCPRoute
+    - attachedRoutes: 0
+      conditions:
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Valid listener
+        observedGeneration: 3
+        reason: Programmed
+        status: "True"
+        type: Programmed
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener accepted
+        observedGeneration: 3
+        reason: Accepted
+        status: "True"
+        type: Accepted
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener references resolved
+        observedGeneration: 3
+        reason: ResolvedRefs
+        status: "True"
+        type: ResolvedRefs
+      name: tls-10
+      supportedKinds:
+      - group: gateway.networking.k8s.io
+        kind: TLSRoute
+      - group: gateway.networking.k8s.io
+        kind: TCPRoute
+    - attachedRoutes: 0
+      conditions:
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Valid listener
+        observedGeneration: 3
+        reason: Programmed
+        status: "True"
+        type: Programmed
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener accepted
+        observedGeneration: 3
+        reason: Accepted
+        status: "True"
+        type: Accepted
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener references resolved
+        observedGeneration: 3
+        reason: ResolvedRefs
+        status: "True"
+        type: ResolvedRefs
+      name: tls-0
+      supportedKinds:
+      - group: gateway.networking.k8s.io
+        kind: TLSRoute
+      - group: gateway.networking.k8s.io
+        kind: TCPRoute
+    - attachedRoutes: 0
+      conditions:
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Valid listener
+        observedGeneration: 3
+        reason: Programmed
+        status: "True"
+        type: Programmed
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener accepted
+        observedGeneration: 3
+        reason: Accepted
+        status: "True"
+        type: Accepted
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener references resolved
+        observedGeneration: 3
+        reason: ResolvedRefs
+        status: "True"
+        type: ResolvedRefs
+      name: tls-3
+      supportedKinds:
+      - group: gateway.networking.k8s.io
+        kind: TLSRoute
+      - group: gateway.networking.k8s.io
+        kind: TCPRoute
+    - attachedRoutes: 0
+      conditions:
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Valid listener
+        observedGeneration: 3
+        reason: Programmed
+        status: "True"
+        type: Programmed
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener accepted
+        observedGeneration: 3
+        reason: Accepted
+        status: "True"
+        type: Accepted
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener references resolved
+        observedGeneration: 3
+        reason: ResolvedRefs
+        status: "True"
+        type: ResolvedRefs
+      name: tls-6
+      supportedKinds:
+      - group: gateway.networking.k8s.io
+        kind: TLSRoute
+      - group: gateway.networking.k8s.io
+        kind: TCPRoute
+    - attachedRoutes: 0
+      conditions:
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Valid listener
+        observedGeneration: 3
+        reason: Programmed
+        status: "True"
+        type: Programmed
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener accepted
+        observedGeneration: 3
+        reason: Accepted
+        status: "True"
+        type: Accepted
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener references resolved
+        observedGeneration: 3
+        reason: ResolvedRefs
+        status: "True"
+        type: ResolvedRefs
+      name: tls-8
+      supportedKinds:
+      - group: gateway.networking.k8s.io
+        kind: TLSRoute
+      - group: gateway.networking.k8s.io
+        kind: TCPRoute
+    - attachedRoutes: 0
+      conditions:
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Valid listener
+        observedGeneration: 3
+        reason: Programmed
+        status: "True"
+        type: Programmed
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener accepted
+        observedGeneration: 3
+        reason: Accepted
+        status: "True"
+        type: Accepted
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener references resolved
+        observedGeneration: 3
+        reason: ResolvedRefs
+        status: "True"
+        type: ResolvedRefs
+      name: tls-1
+      supportedKinds:
+      - group: gateway.networking.k8s.io
+        kind: TLSRoute
+      - group: gateway.networking.k8s.io
+        kind: TCPRoute
+- apiVersion: gateway.networking.k8s.io/v1
+  kind: Gateway
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: ps673659upgrade-portal
+      meta.helm.sh/release-namespace: ps673659upgrade
+    creationTimestamp: "2026-11-14T05:36:29Z"
+    generation: 2
+    labels:
+      app: portal
+      app.kubernetes.io/managed-by: Helm
+      chart: portal-2.4.8
+      heritage: Helm
+      release: ps673659upgrade-portal
+    name: ps673659upgrade-portal-gateway
+    namespace: ps673659upgrade
+    resourceVersion: "1796009373028319015"
+    uid: 0e87361b-c959-41e1-9782-9a11cb581c9f
+  spec:
+    gatewayClassName: contour-ps673659upgrade-ps673659upgrade-portal
+    listeners:
+    - allowedRoutes:
+        namespaces:
+          from: Same
+      hostname: apim-ps673659upgrade.upgrade.gke-us-west-1-cluster.apim.broadcom.net
+      name: tls-0
+      port: 443
+      protocol: TLS
+      tls:
+        mode: Passthrough
+    - allowedRoutes:
+        namespaces:
+          from: Same
+      hostname: ps673659upgrade-ssg.upgrade.gke-us-west-1-cluster.apim.broadcom.net
+      name: tls-1
+      port: 443
+      protocol: TLS
+      tls:
+        mode: Passthrough
+    - allowedRoutes:
+        namespaces:
+          from: Same
+      hostname: ps673659upgrade-analytics.upgrade.gke-us-west-1-cluster.apim.broadcom.net
+      name: tls-2
+      port: 443
+      protocol: TLS
+      tls:
+        mode: Passthrough
+    - allowedRoutes:
+        namespaces:
+          from: Same
+      hostname: ps673659upgrade-enroll.upgrade.gke-us-west-1-cluster.apim.broadcom.net
+      name: tls-3
+      port: 443
+      protocol: TLS
+      tls:
+        mode: Passthrough
+    - allowedRoutes:
+        namespaces:
+          from: Same
+      hostname: ps673659upgrade-sync.upgrade.gke-us-west-1-cluster.apim.broadcom.net
+      name: tls-4
+      port: 443
+      protocol: TLS
+      tls:
+        mode: Passthrough
+    - allowedRoutes:
+        namespaces:
+          from: Same
+      hostname: ps673659upgrade-sso.upgrade.gke-us-west-1-cluster.apim.broadcom.net
+      name: tls-5
+      port: 443
+      protocol: TLS
+      tls:
+        mode: Passthrough
+    - allowedRoutes:
+        namespaces:
+          from: Same
+      hostname: ps673659upgrade-broker.upgrade.gke-us-west-1-cluster.apim.broadcom.net
+      name: tls-6
+      port: 443
+      protocol: TLS
+      tls:
+        mode: Passthrough
+    - allowedRoutes:
+        namespaces:
+          from: Same
+      hostname: ps673659upgrade-kafka-proxy.upgrade.gke-us-west-1-cluster.apim.broadcom.net
+      name: tls-7
+      port: 443
+      protocol: TLS
+      tls:
+        mode: Passthrough
+    - allowedRoutes:
+        namespaces:
+          from: Same
+      hostname: ps673659upgrade-kafka-proxy-1.upgrade.gke-us-west-1-cluster.apim.broadcom.net
+      name: tls-8
+      port: 443
+      protocol: TLS
+      tls:
+        mode: Passthrough
+    - allowedRoutes:
+        namespaces:
+          from: Same
+      hostname: t0-ps673659upgrade.upgrade.gke-us-west-1-cluster.apim.broadcom.net
+      name: tls-9
+      port: 443
+      protocol: TLS
+      tls:
+        mode: Passthrough
+    - allowedRoutes:
+        namespaces:
+          from: Same
+      hostname: t1-ps673659upgrade.upgrade.gke-us-west-1-cluster.apim.broadcom.net
+      name: tls-10
+      port: 443
+      protocol: TLS
+      tls:
+        mode: Passthrough
+  status:
+    addresses:
+    - type: IPAddress
+      value: 10.208.54.9
+    conditions:
+    - lastTransitionTime: "2026-11-30T03:29:33Z"
+      message: Gateway is accepted
+      observedGeneration: 2
+      reason: Accepted
+      status: "True"
+      type: Accepted
+    - lastTransitionTime: "2026-11-30T03:29:33Z"
+      message: Valid Gateway
+      observedGeneration: 2
+      reason: Programmed
+      status: "True"
+      type: Programmed
+    listeners:
+    - attachedRoutes: 11
+      conditions:
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Valid listener
+        observedGeneration: 2
+        reason: Programmed
+        status: "True"
+        type: Programmed
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener accepted
+        observedGeneration: 2
+        reason: Accepted
+        status: "True"
+        type: Accepted
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener references resolved
+        observedGeneration: 2
+        reason: ResolvedRefs
+        status: "True"
+        type: ResolvedRefs
+      name: tls-0
+      supportedKinds:
+      - group: gateway.networking.k8s.io
+        kind: TLSRoute
+      - group: gateway.networking.k8s.io
+        kind: TCPRoute
+    - attachedRoutes: 11
+      conditions:
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Valid listener
+        observedGeneration: 2
+        reason: Programmed
+        status: "True"
+        type: Programmed
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener accepted
+        observedGeneration: 2
+        reason: Accepted
+        status: "True"
+        type: Accepted
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener references resolved
+        observedGeneration: 2
+        reason: ResolvedRefs
+        status: "True"
+        type: ResolvedRefs
+      name: tls-2
+      supportedKinds:
+      - group: gateway.networking.k8s.io
+        kind: TLSRoute
+      - group: gateway.networking.k8s.io
+        kind: TCPRoute
+    - attachedRoutes: 11
+      conditions:
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Valid listener
+        observedGeneration: 2
+        reason: Programmed
+        status: "True"
+        type: Programmed
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener accepted
+        observedGeneration: 2
+        reason: Accepted
+        status: "True"
+        type: Accepted
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener references resolved
+        observedGeneration: 2
+        reason: ResolvedRefs
+        status: "True"
+        type: ResolvedRefs
+      name: tls-5
+      supportedKinds:
+      - group: gateway.networking.k8s.io
+        kind: TLSRoute
+      - group: gateway.networking.k8s.io
+        kind: TCPRoute
+    - attachedRoutes: 11
+      conditions:
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Valid listener
+        observedGeneration: 2
+        reason: Programmed
+        status: "True"
+        type: Programmed
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener accepted
+        observedGeneration: 2
+        reason: Accepted
+        status: "True"
+        type: Accepted
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener references resolved
+        observedGeneration: 2
+        reason: ResolvedRefs
+        status: "True"
+        type: ResolvedRefs
+      name: tls-8
+      supportedKinds:
+      - group: gateway.networking.k8s.io
+        kind: TLSRoute
+      - group: gateway.networking.k8s.io
+        kind: TCPRoute
+    - attachedRoutes: 11
+      conditions:
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Valid listener
+        observedGeneration: 2
+        reason: Programmed
+        status: "True"
+        type: Programmed
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener accepted
+        observedGeneration: 2
+        reason: Accepted
+        status: "True"
+        type: Accepted
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener references resolved
+        observedGeneration: 2
+        reason: ResolvedRefs
+        status: "True"
+        type: ResolvedRefs
+      name: tls-9
+      supportedKinds:
+      - group: gateway.networking.k8s.io
+        kind: TLSRoute
+      - group: gateway.networking.k8s.io
+        kind: TCPRoute
+    - attachedRoutes: 11
+      conditions:
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Valid listener
+        observedGeneration: 2
+        reason: Programmed
+        status: "True"
+        type: Programmed
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener accepted
+        observedGeneration: 2
+        reason: Accepted
+        status: "True"
+        type: Accepted
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener references resolved
+        observedGeneration: 2
+        reason: ResolvedRefs
+        status: "True"
+        type: ResolvedRefs
+      name: tls-1
+      supportedKinds:
+      - group: gateway.networking.k8s.io
+        kind: TLSRoute
+      - group: gateway.networking.k8s.io
+        kind: TCPRoute
+    - attachedRoutes: 11
+      conditions:
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Valid listener
+        observedGeneration: 2
+        reason: Programmed
+        status: "True"
+        type: Programmed
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener accepted
+        observedGeneration: 2
+        reason: Accepted
+        status: "True"
+        type: Accepted
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener references resolved
+        observedGeneration: 2
+        reason: ResolvedRefs
+        status: "True"
+        type: ResolvedRefs
+      name: tls-3
+      supportedKinds:
+      - group: gateway.networking.k8s.io
+        kind: TLSRoute
+      - group: gateway.networking.k8s.io
+        kind: TCPRoute
+    - attachedRoutes: 11
+      conditions:
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Valid listener
+        observedGeneration: 2
+        reason: Programmed
+        status: "True"
+        type: Programmed
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener accepted
+        observedGeneration: 2
+        reason: Accepted
+        status: "True"
+        type: Accepted
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener references resolved
+        observedGeneration: 2
+        reason: ResolvedRefs
+        status: "True"
+        type: ResolvedRefs
+      name: tls-4
+      supportedKinds:
+      - group: gateway.networking.k8s.io
+        kind: TLSRoute
+      - group: gateway.networking.k8s.io
+        kind: TCPRoute
+    - attachedRoutes: 11
+      conditions:
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Valid listener
+        observedGeneration: 2
+        reason: Programmed
+        status: "True"
+        type: Programmed
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener accepted
+        observedGeneration: 2
+        reason: Accepted
+        status: "True"
+        type: Accepted
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener references resolved
+        observedGeneration: 2
+        reason: ResolvedRefs
+        status: "True"
+        type: ResolvedRefs
+      name: tls-6
+      supportedKinds:
+      - group: gateway.networking.k8s.io
+        kind: TLSRoute
+      - group: gateway.networking.k8s.io
+        kind: TCPRoute
+    - attachedRoutes: 11
+      conditions:
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Valid listener
+        observedGeneration: 2
+        reason: Programmed
+        status: "True"
+        type: Programmed
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener accepted
+        observedGeneration: 2
+        reason: Accepted
+        status: "True"
+        type: Accepted
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener references resolved
+        observedGeneration: 2
+        reason: ResolvedRefs
+        status: "True"
+        type: ResolvedRefs
+      name: tls-7
+      supportedKinds:
+      - group: gateway.networking.k8s.io
+        kind: TLSRoute
+      - group: gateway.networking.k8s.io
+        kind: TCPRoute
+    - attachedRoutes: 11
+      conditions:
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Valid listener
+        observedGeneration: 2
+        reason: Programmed
+        status: "True"
+        type: Programmed
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener accepted
+        observedGeneration: 2
+        reason: Accepted
+        status: "True"
+        type: Accepted
+      - lastTransitionTime: "2026-11-30T03:29:33Z"
+        message: Listener references resolved
+        observedGeneration: 2
+        reason: ResolvedRefs
+        status: "True"
+        type: ResolvedRefs
+      name: tls-10
+      supportedKinds:
+      - group: gateway.networking.k8s.io
+        kind: TLSRoute
+      - group: gateway.networking.k8s.io
+        kind: TCPRoute
+- apiVersion: gateway.networking.k8s.io/v1alpha2
+  kind: TLSRoute
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: ps673659upgrade-portal
+      meta.helm.sh/release-namespace: ps673659upgrade
+    creationTimestamp: "2026-11-14T05:36:32Z"
+    generation: 1
+    labels:
+      app: portal
+      app.kubernetes.io/managed-by: Helm
+      chart: portal-2.4.8
+      heritage: Helm
+      release: ps673659upgrade-portal
+    name: portal-tlsroute-analytics
+    namespace: ps673659upgrade
+    resourceVersion: "1794635182377407015"
+    uid: 0a00dade-e0f8-4920-b615-bbe4955ad1bb
+  spec:
+    hostnames:
+    - ps673659upgrade-analytics.upgrade.gke-us-west-1-cluster.apim.broadcom.net
+    parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: ps673659upgrade-portal-gateway
+      namespace: ps673659upgrade
+    rules:
+    - backendRefs:
+      - group: ""
+        kind: Service
+        name: apim
+        port: 9449
+        weight: 1
+  status:
+    parents:
+    - conditions:
+      - lastTransitionTime: "2026-11-14T05:46:22Z"
+        message: References resolved
+        observedGeneration: 1
+        reason: ResolvedRefs
+        status: "True"
+        type: ResolvedRefs
+      - lastTransitionTime: "2026-11-14T05:46:22Z"
+        message: Accepted TLSRoute
+        observedGeneration: 1
+        reason: Accepted
+        status: "True"
+        type: Accepted
+      controllerName: projectcontour.io/ps673659upgrade/contour
+      parentRef:
+        group: gateway.networking.k8s.io
+        kind: Gateway
+        name: ps673659upgrade-portal-gateway
+        namespace: ps673659upgrade
+- apiVersion: gateway.networking.k8s.io/v1alpha2
+  kind: TLSRoute
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: ps673659upgrade-portal
+      meta.helm.sh/release-namespace: ps673659upgrade
+    creationTimestamp: "2026-11-14T05:36:34Z"
+    generation: 1
+    labels:
+      app: portal
+      app.kubernetes.io/managed-by: Helm
+      chart: portal-2.4.8
+      heritage: Helm
+      release: ps673659upgrade-portal
+    name: portal-tlsroute-broker
+    namespace: ps673659upgrade
+    resourceVersion: "1794635182341823007"
+    uid: 3072790b-9e4f-4684-b6b3-c57a1510c728
+  spec:
+    hostnames:
+    - ps673659upgrade-broker.upgrade.gke-us-west-1-cluster.apim.broadcom.net
+    parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: ps673659upgrade-portal-gateway
+      namespace: ps673659upgrade
+    rules:
+    - backendRefs:
+      - group: ""
+        kind: Service
+        name: apim
+        port: 1885
+        weight: 1
+  status:
+    parents:
+    - conditions:
+      - lastTransitionTime: "2026-11-14T05:46:22Z"
+        message: References resolved
+        observedGeneration: 1
+        reason: ResolvedRefs
+        status: "True"
+        type: ResolvedRefs
+      - lastTransitionTime: "2026-11-14T05:46:22Z"
+        message: Accepted TLSRoute
+        observedGeneration: 1
+        reason: Accepted
+        status: "True"
+        type: Accepted
+      controllerName: projectcontour.io/ps673659upgrade/contour
+      parentRef:
+        group: gateway.networking.k8s.io
+        kind: Gateway
+        name: ps673659upgrade-portal-gateway
+        namespace: ps673659upgrade
+- apiVersion: gateway.networking.k8s.io/v1alpha2
+  kind: TLSRoute
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: ps673659upgrade-portal
+      meta.helm.sh/release-namespace: ps673659upgrade
+    creationTimestamp: "2026-11-14T05:36:31Z"
+    generation: 1
+    labels:
+      app: portal
+      app.kubernetes.io/managed-by: Helm
+      chart: portal-2.4.8
+      heritage: Helm
+      release: ps673659upgrade-portal
+    name: portal-tlsroute-default-tenant
+    namespace: ps673659upgrade
+    resourceVersion: "1794635182435007006"
+    uid: cef61266-fb6b-495e-b2f7-3a4c89c7276a
+  spec:
+    hostnames:
+    - apim-ps673659upgrade.upgrade.gke-us-west-1-cluster.apim.broadcom.net
+    parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: ps673659upgrade-portal-gateway
+      namespace: ps673659upgrade
+    rules:
+    - backendRefs:
+      - group: ""
+        kind: Service
+        name: dispatcher
+        port: 443
+        weight: 1
+  status:
+    parents:
+    - conditions:
+      - lastTransitionTime: "2026-11-14T05:46:22Z"
+        message: References resolved
+        observedGeneration: 1
+        reason: ResolvedRefs
+        status: "True"
+        type: ResolvedRefs
+      - lastTransitionTime: "2026-11-14T05:46:22Z"
+        message: Accepted TLSRoute
+        observedGeneration: 1
+        reason: Accepted
+        status: "True"
+        type: Accepted
+      controllerName: projectcontour.io/ps673659upgrade/contour
+      parentRef:
+        group: gateway.networking.k8s.io
+        kind: Gateway
+        name: ps673659upgrade-portal-gateway
+        namespace: ps673659upgrade
+- apiVersion: gateway.networking.k8s.io/v1alpha2
+  kind: TLSRoute
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: ps673659upgrade-portal
+      meta.helm.sh/release-namespace: ps673659upgrade
+    creationTimestamp: "2026-11-14T05:36:35Z"
+    generation: 1
+    labels:
+      app: portal
+      app.kubernetes.io/managed-by: Helm
+      chart: portal-2.4.8
+      heritage: Helm
+      release: ps673659upgrade-portal
+    name: portal-tlsroute-kafka-broker-1
+    namespace: ps673659upgrade
+    resourceVersion: "1794635182451311014"
+    uid: 9a5d3c22-f00b-44d9-8e26-a219a1f2d94b
+  spec:
+    hostnames:
+    - ps673659upgrade-kafka-proxy-1.upgrade.gke-us-west-1-cluster.apim.broadcom.net
+    parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: ps673659upgrade-portal-gateway
+      namespace: ps673659upgrade
+    rules:
+    - backendRefs:
+      - group: ""
+        kind: Service
+        name: apim
+        port: 9194
+        weight: 1
+  status:
+    parents:
+    - conditions:
+      - lastTransitionTime: "2026-11-14T05:46:22Z"
+        message: References resolved
+        observedGeneration: 1
+        reason: ResolvedRefs
+        status: "True"
+        type: ResolvedRefs
+      - lastTransitionTime: "2026-11-14T05:46:22Z"
+        message: Accepted TLSRoute
+        observedGeneration: 1
+        reason: Accepted
+        status: "True"
+        type: Accepted
+      controllerName: projectcontour.io/ps673659upgrade/contour
+      parentRef:
+        group: gateway.networking.k8s.io
+        kind: Gateway
+        name: ps673659upgrade-portal-gateway
+        namespace: ps673659upgrade
+- apiVersion: gateway.networking.k8s.io/v1alpha2
+  kind: TLSRoute
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: ps673659upgrade-portal
+      meta.helm.sh/release-namespace: ps673659upgrade
+    creationTimestamp: "2026-11-14T05:36:35Z"
+    generation: 1
+    labels:
+      app: portal
+      app.kubernetes.io/managed-by: Helm
+      chart: portal-2.4.8
+      heritage: Helm
+      release: ps673659upgrade-portal
+    name: portal-tlsroute-kafka-proxy
+    namespace: ps673659upgrade
+    resourceVersion: "1794635182396287008"
+    uid: d75bfad3-dbe5-4f8a-9f3d-274a03ae999f
+  spec:
+    hostnames:
+    - ps673659upgrade-kafka-proxy.upgrade.gke-us-west-1-cluster.apim.broadcom.net
+    parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: ps673659upgrade-portal-gateway
+      namespace: ps673659upgrade
+    rules:
+    - backendRefs:
+      - group: ""
+        kind: Service
+        name: apim
+        port: 9191
+        weight: 1
+  status:
+    parents:
+    - conditions:
+      - lastTransitionTime: "2026-11-14T05:46:22Z"
+        message: References resolved
+        observedGeneration: 1
+        reason: ResolvedRefs
+        status: "True"
+        type: ResolvedRefs
+      - lastTransitionTime: "2026-11-14T05:46:22Z"
+        message: Accepted TLSRoute
+        observedGeneration: 1
+        reason: Accepted
+        status: "True"
+        type: Accepted
+      controllerName: projectcontour.io/ps673659upgrade/contour
+      parentRef:
+        group: gateway.networking.k8s.io
+        kind: Gateway
+        name: ps673659upgrade-portal-gateway
+        namespace: ps673659upgrade
+- apiVersion: gateway.networking.k8s.io/v1alpha2
+  kind: TLSRoute
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: ps673659upgrade-portal
+      meta.helm.sh/release-namespace: ps673659upgrade
+    creationTimestamp: "2026-11-14T05:36:32Z"
+    generation: 1
+    labels:
+      app: portal
+      app.kubernetes.io/managed-by: Helm
+      chart: portal-2.4.8
+      heritage: Helm
+      release: ps673659upgrade-portal
+    name: portal-tlsroute-pssg-enroll
+    namespace: ps673659upgrade
+    resourceVersion: "1794635182305039004"
+    uid: 89d32947-41d4-439c-a8d5-37e0f8854ec6
+  spec:
+    hostnames:
+    - ps673659upgrade-enroll.upgrade.gke-us-west-1-cluster.apim.broadcom.net
+    parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: ps673659upgrade-portal-gateway
+      namespace: ps673659upgrade
+    rules:
+    - backendRefs:
+      - group: ""
+        kind: Service
+        name: apim
+        port: 9446
+        weight: 1
+  status:
+    parents:
+    - conditions:
+      - lastTransitionTime: "2026-11-14T05:46:22Z"
+        message: References resolved
+        observedGeneration: 1
+        reason: ResolvedRefs
+        status: "True"
+        type: ResolvedRefs
+      - lastTransitionTime: "2026-11-14T05:46:22Z"
+        message: Accepted TLSRoute
+        observedGeneration: 1
+        reason: Accepted
+        status: "True"
+        type: Accepted
+      controllerName: projectcontour.io/ps673659upgrade/contour
+      parentRef:
+        group: gateway.networking.k8s.io
+        kind: Gateway
+        name: ps673659upgrade-portal-gateway
+        namespace: ps673659upgrade
+- apiVersion: gateway.networking.k8s.io/v1alpha2
+  kind: TLSRoute
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: ps673659upgrade-portal
+      meta.helm.sh/release-namespace: ps673659upgrade
+    creationTimestamp: "2026-11-14T05:36:33Z"
+    generation: 1
+    labels:
+      app: portal
+      app.kubernetes.io/managed-by: Helm
+      chart: portal-2.4.8
+      heritage: Helm
+      release: ps673659upgrade-portal
+    name: portal-tlsroute-pssg-sso
+    namespace: ps673659upgrade
+    resourceVersion: "1794635182359759008"
+    uid: 708cfd40-3d8a-4253-a647-f2d71faf4d8c
+  spec:
+    hostnames:
+    - ps673659upgrade-sso.upgrade.gke-us-west-1-cluster.apim.broadcom.net
+    parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: ps673659upgrade-portal-gateway
+      namespace: ps673659upgrade
+    rules:
+    - backendRefs:
+      - group: ""
+        kind: Service
+        name: apim
+        port: 9448
+        weight: 1
+  status:
+    parents:
+    - conditions:
+      - lastTransitionTime: "2026-11-14T05:46:22Z"
+        message: References resolved
+        observedGeneration: 1
+        reason: ResolvedRefs
+        status: "True"
+        type: ResolvedRefs
+      - lastTransitionTime: "2026-11-14T05:46:22Z"
+        message: Accepted TLSRoute
+        observedGeneration: 1
+        reason: Accepted
+        status: "True"
+        type: Accepted
+      controllerName: projectcontour.io/ps673659upgrade/contour
+      parentRef:
+        group: gateway.networking.k8s.io
+        kind: Gateway
+        name: ps673659upgrade-portal-gateway
+        namespace: ps673659upgrade
+- apiVersion: gateway.networking.k8s.io/v1alpha2
+  kind: TLSRoute
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: ps673659upgrade-portal
+      meta.helm.sh/release-namespace: ps673659upgrade
+    creationTimestamp: "2026-11-14T05:36:33Z"
+    generation: 1
+    labels:
+      app: portal
+      app.kubernetes.io/managed-by: Helm
+      chart: portal-2.4.8
+      heritage: Helm
+      release: ps673659upgrade-portal
+    name: portal-tlsroute-pssg-sync
+    namespace: ps673659upgrade
+    resourceVersion: "1794635182321231004"
+    uid: fc275b02-8c2b-470e-8f6c-c60dfdc8eabd
+  spec:
+    hostnames:
+    - ps673659upgrade-sync.upgrade.gke-us-west-1-cluster.apim.broadcom.net
+    parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: ps673659upgrade-portal-gateway
+      namespace: ps673659upgrade
+    rules:
+    - backendRefs:
+      - group: ""
+        kind: Service
+        name: apim
+        port: 9446
+        weight: 1
+  status:
+    parents:
+    - conditions:
+      - lastTransitionTime: "2026-11-14T05:46:22Z"
+        message: References resolved
+        observedGeneration: 1
+        reason: ResolvedRefs
+        status: "True"
+        type: ResolvedRefs
+      - lastTransitionTime: "2026-11-14T05:46:22Z"
+        message: Accepted TLSRoute
+        observedGeneration: 1
+        reason: Accepted
+        status: "True"
+        type: Accepted
+      controllerName: projectcontour.io/ps673659upgrade/contour
+      parentRef:
+        group: gateway.networking.k8s.io
+        kind: Gateway
+        name: ps673659upgrade-portal-gateway
+        namespace: ps673659upgrade
+- apiVersion: gateway.networking.k8s.io/v1alpha2
+  kind: TLSRoute
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: ps673659upgrade-portal
+      meta.helm.sh/release-namespace: ps673659upgrade
+    creationTimestamp: "2026-11-14T05:57:12Z"
+    generation: 1
+    labels:
+      app: portal
+      app.kubernetes.io/managed-by: Helm
+      chart: portal-2.4.8
+      heritage: Helm
+      release: ps673659upgrade-portal
+    name: portal-tlsroute-tenant-t0-ps673659upgrade
+    namespace: ps673659upgrade
+    resourceVersion: "1794635832915439021"
+    uid: 3cc37717-3137-4cb1-ab60-ced472adc45b
+  spec:
+    hostnames:
+    - t0-ps673659upgrade.upgrade.gke-us-west-1-cluster.apim.broadcom.net
+    parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: ps673659upgrade-portal-gateway
+      namespace: ps673659upgrade
+    rules:
+    - backendRefs:
+      - group: ""
+        kind: Service
+        name: dispatcher
+        port: 443
+        weight: 1
+  status:
+    parents:
+    - conditions:
+      - lastTransitionTime: "2026-11-14T05:57:12Z"
+        message: References resolved
+        observedGeneration: 1
+        reason: ResolvedRefs
+        status: "True"
+        type: ResolvedRefs
+      - lastTransitionTime: "2026-11-14T05:57:12Z"
+        message: Accepted TLSRoute
+        observedGeneration: 1
+        reason: Accepted
+        status: "True"
+        type: Accepted
+      controllerName: projectcontour.io/ps673659upgrade/contour
+      parentRef:
+        group: gateway.networking.k8s.io
+        kind: Gateway
+        name: ps673659upgrade-portal-gateway
+        namespace: ps673659upgrade
+- apiVersion: gateway.networking.k8s.io/v1alpha2
+  kind: TLSRoute
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: ps673659upgrade-portal
+      meta.helm.sh/release-namespace: ps673659upgrade
+    creationTimestamp: "2026-11-14T05:57:13Z"
+    generation: 1
+    labels:
+      app: portal
+      app.kubernetes.io/managed-by: Helm
+      chart: portal-2.4.8
+      heritage: Helm
+      release: ps673659upgrade-portal
+    name: portal-tlsroute-tenant-t1-ps673659upgrade
+    namespace: ps673659upgrade
+    resourceVersion: "1794635833550015018"
+    uid: bb3c1555-c792-4745-913c-f45d303fc066
+  spec:
+    hostnames:
+    - t1-ps673659upgrade.upgrade.gke-us-west-1-cluster.apim.broadcom.net
+    parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: ps673659upgrade-portal-gateway
+      namespace: ps673659upgrade
+    rules:
+    - backendRefs:
+      - group: ""
+        kind: Service
+        name: dispatcher
+        port: 443
+        weight: 1
+  status:
+    parents:
+    - conditions:
+      - lastTransitionTime: "2026-11-14T05:57:13Z"
+        message: References resolved
+        observedGeneration: 1
+        reason: ResolvedRefs
+        status: "True"
+        type: ResolvedRefs
+      - lastTransitionTime: "2026-11-14T05:57:13Z"
+        message: Accepted TLSRoute
+        observedGeneration: 1
+        reason: Accepted
+        status: "True"
+        type: Accepted
+      controllerName: projectcontour.io/ps673659upgrade/contour
+      parentRef:
+        group: gateway.networking.k8s.io
+        kind: Gateway
+        name: ps673659upgrade-portal-gateway
+        namespace: ps673659upgrade
+- apiVersion: gateway.networking.k8s.io/v1alpha2
+  kind: TLSRoute
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: ps673659upgrade-portal
+      meta.helm.sh/release-namespace: ps673659upgrade
+    creationTimestamp: "2026-11-14T05:36:31Z"
+    generation: 1
+    labels:
+      app: portal
+      app.kubernetes.io/managed-by: Helm
+      chart: portal-2.4.8
+      heritage: Helm
+      release: ps673659upgrade-portal
+    name: portal-tlsroute-tssg-public
+    namespace: ps673659upgrade
+    resourceVersion: "1794635182276799013"
+    uid: 76e9c026-41db-4b4d-9caa-8b9d07e66800
+  spec:
+    hostnames:
+    - ps673659upgrade-ssg.upgrade.gke-us-west-1-cluster.apim.broadcom.net
+    parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: ps673659upgrade-portal-gateway
+      namespace: ps673659upgrade
+    rules:
+    - backendRefs:
+      - group: ""
+        kind: Service
+        name: apim
+        port: 8443
+        weight: 1
+  status:
+    parents:
+    - conditions:
+      - lastTransitionTime: "2026-11-14T05:46:22Z"
+        message: References resolved
+        observedGeneration: 1
+        reason: ResolvedRefs
+        status: "True"
+        type: ResolvedRefs
+      - lastTransitionTime: "2026-11-14T05:46:22Z"
+        message: Accepted TLSRoute
+        observedGeneration: 1
+        reason: Accepted
+        status: "True"
+        type: Accepted
+      controllerName: projectcontour.io/ps673659upgrade/contour
+      parentRef:
+        group: gateway.networking.k8s.io
+        kind: Gateway
+        name: ps673659upgrade-portal-gateway
+        namespace: ps673659upgrade
+kind: List
+metadata:
+  resourceVersion: ""

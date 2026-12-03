@@ -6,6 +6,9 @@ This Chart deploys the Layer7 API Developer Portal on a Kubernetes Cluster using
 
 ## Release Notes
 
+## 2.4.2-patch.2 General Updates
+- This new version of the chart supports API Portal 5.4.1.5
+
 ## 2.4.2 General Updates
 - This new version of the chart supports API Portal 5.4.1.3
 

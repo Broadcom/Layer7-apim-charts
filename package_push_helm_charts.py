@@ -21,7 +21,7 @@ import tempfile
 # apim-intelligence was a separate chart/dependency at one point but is now
 # built directly into the portal chart's own templates - no source left to
 # package. gateway-otk was deprecated last year and was never in this list.
-CHARTS = ["druid", "gateway", "portal", "seaweedfs", "kafka"]
+CHARTS = ["druid", "gateway", "portal"]
 
 parser = argparse.ArgumentParser(description="Package and push this repo's helm charts to artifactory, for versions that are new")
 parser.add_argument('--charts-dir', default='charts', help='directory containing the charts to package')

@@ -6,6 +6,9 @@ This Chart deploys the Layer7 API Developer Portal on a Kubernetes Cluster using
 
 ## Release Notes
 
+## 2.3.21-patch.2 General Updates
+- This new version of the chart supports API Portal 5.4.0.3
+
 ## 2.3.21 General Updates
 - Temporary switch of bitnamilegacy/mysql to caapim/mysql.
 

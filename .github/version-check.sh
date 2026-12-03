@@ -1,5 +1,5 @@
 #!/bin/bash
-set -e pipefail
+set -eo pipefail
 #### Pre-flight script to ensure that CAAPIM Charts have been versioned correctly before the release pipeline gets run.
 
 # $1: target branch to diff changed charts against (unused by this script -

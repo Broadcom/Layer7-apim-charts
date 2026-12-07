@@ -9,10 +9,15 @@ Deploys Envoy Gateway with the Portal (the chart creates the GatewayClass and Ga
 1. Install the CRDs once per cluster, before the Portal. The chart does not manage them (`envoy-gateway.crds.enabled` is `false`), because CRDs owned by a release are deleted for the whole cluster when it is uninstalled. Skip this if your cluster already has them.
    ```
    helm template eg-crds oci://docker.io/envoyproxy/gateway-crds-helm --version 1.10.0 \
-     --set crds.gatewayAPI.enabled=true --set crds.gatewayAPI.channel=experimental \
+     --set crds.gatewayAPI.enabled=true --set crds.gatewayAPI.channel=standard \
      --set crds.envoyGateway.enabled=true | kubectl apply --server-side -f -
    ```
-   This includes the Gateway API experimental channel (with TLSRoute) and the Envoy Gateway CRDs. Match the version to the Envoy Gateway version bundled in the chart.
+   This includes the Gateway API standard channel (with TLSRoute) and the Envoy Gateway CRDs. Match the version to the Envoy Gateway version bundled in the chart.
+
+   Envoy Gateway v1.10 requires the Gateway API CRDs to be **v1.6.1**. If your cluster already has Gateway API CRDs, check the installed version before you continue:
+   ```
+   kubectl get crd gateways.gateway.networking.k8s.io -o jsonpath='{.metadata.annotations.gateway\.networking\.k8s\.io/bundle-version}'
+   ```
 2. Install the Portal with [values.yaml](./values.yaml):
    ```
    helm install my-portal layer7/portal -n portal --create-namespace \

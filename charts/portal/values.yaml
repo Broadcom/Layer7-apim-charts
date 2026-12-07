@@ -212,7 +212,6 @@ ingress:
   type:
     kubernetes: true
     openshift: false
-    contour: false
     gatewayAPI: false
   # enable/disable tls on ingress rule
   tls: true
@@ -220,7 +219,20 @@ ingress:
   secretName: dispatcher-tls
   ## Deploy an nginx-ingress controller as part of this deployment. See Subcharts section for configuration options
   ## Using other ingress controllers will work as long as they support SSL Passthrough
+  ## DEPRECATED: ingress.create will be removed in a future version.
   create: true
+  ## Deploy the Envoy Gateway controller as part of this deployment (alternative to nginx). Third-party chart, for reference only.
+  createEnvoyGateway: false
+  ## Envoy proxy (data plane) settings, only used when createEnvoyGateway=true.
+  envoyProxy:
+    ## Number of Envoy proxy pods. Use 2 or more for high availability.
+    replicas: 2
+    ## Static IP for the Envoy LoadBalancer Service. Defaults to the first IPAddress in ingress.gatewayAPI.addresses.
+    ## Set only to use a different IP than ingress.gatewayAPI.addresses.
+    loadBalancerIP: ""
+    service:
+      ## Annotations for the Envoy LoadBalancer Service, e.g. cloud.google.com/load-balancer-type: Internal (GKE internal LB)
+      annotations: {}
 # Configure additional ingress controller specific annotations
   annotations:
     # kubernetes.io/ingress.class: nginx
@@ -241,12 +253,12 @@ ingress:
   # since portal backends terminate TLS themselves.
   gatewayAPI:
     # -- TLSRoute API version. TLSRoute is GA (v1) as of Gateway API 1.5.0.
-    # Set to gateway.networking.k8s.io/v1 when your Gateway API CRDs include
-    # TLSRoute at v1.
-    tlsRouteApiVersion: gateway.networking.k8s.io/v1alpha2
+    # Set to gateway.networking.k8s.io/v1alpha2 if your Gateway API CRDs do not
+    # include TLSRoute at v1.
+    tlsRouteApiVersion: gateway.networking.k8s.io/v1
     # -- Create a new Gateway resource managed by this chart
     create: false
-    # -- GatewayClass name (e.g. contour, eg). Required when create: true.
+    # -- GatewayClass name (e.g. eg). Required when create: true.
     gatewayClassName: ""
     # -- Optional addresses requested for the Gateway (e.g. static IPs).
     # ref: https://gateway-api.sigs.k8s.io/reference/spec/#gateway.networking.k8s.io/v1.GatewayAddress
@@ -284,6 +296,23 @@ telemetry:
     url:
     username:
     password:
+
+# Envoy Gateway subchart settings (only used when ingress.createEnvoyGateway=true). Third-party chart, reference only.
+envoy-gateway:
+  # CRDs (Envoy Gateway + Gateway API) are not managed by this chart by default. With crds.enabled=true they would
+  # belong to this release and `helm uninstall` would remove them (and every Gateway/TLSRoute) for the whole cluster.
+  # Install them separately instead (see README).
+  crds:
+    enabled: false
+  config:
+    envoyGateway:
+      gateway:
+        # Controller name of this Envoy Gateway; the GatewayClass created by this chart uses the same value.
+        # IMPORTANT: when running more than one Portal with its own Envoy Gateway in the same cluster, set a UNIQUE value
+        # per install (for example gateway.envoyproxy.io/gatewayclass-controller-<namespace>). Otherwise every controller
+        # claims every GatewayClass and creates duplicate Envoy proxies/Services for the other installs. Cannot be changed
+        # on an existing GatewayClass (delete the GatewayClass first).
+        controllerName: gateway.envoyproxy.io/gatewayclass-controller
 
 # Service Account for Portal services
 serviceAccount:

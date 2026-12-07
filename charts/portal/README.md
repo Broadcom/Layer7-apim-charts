@@ -13,6 +13,8 @@ This Chart deploys the Layer7 API Developer Portal on a Kubernetes Cluster using
 - The Portal Enterprise container has been retired and is no longer deployed. All of its capabilities remain available.
 - The `portalEnterprise` configuration options have been removed from the chart values.
 - MinIO is no longer provided with the chart. SeaweedFS is the analytics storage. If your installation has existing analytics data in MinIO, follow [MINIO-TO-SEAWEEDFS-MIGRATION.md](../../utils/MINIO-TO-SEAWEEDFS-MIGRATION.md) to migrate it: set `enableDataMigration=true` and `druid.image.minioLegacy` to the MinIO image already running in your installation.
+- Added Envoy Gateway as an optional, reference-only subchart (`ingress.createEnvoyGateway`, default `false`) for use with the Kubernetes Gateway API.
+- Deprecation: `ingress.create` (bundled Nginx subchart) is deprecated and will be removed in a future version. Use your own ingress controller, or `ingress.createEnvoyGateway` for reference.
 ## 2.4.10 General Updates
 - This new version of the chart supports API Portal 5.4.2.6
 
@@ -49,7 +51,7 @@ This Chart deploys the Layer7 API Developer Portal on a Kubernetes Cluster using
 - This new version of the chart supports API Portal 5.4.1.2
 
 ## 2.4.0 General Updates
-- Added support for the Kubernetes Gateway API and optionally httpproxies for Contour as an alternative
+- Added support for the Kubernetes Gateway API and optionally Envoy Gateway as an alternative
   - There are no changes to the default ingress configuration
     - ingress.type is not mutually exclusive
       - you can enable additional types without losing your existing ingress configuration to allow for testing and DNS updates.
@@ -386,11 +388,14 @@ This section describes configurable parameters in **values.yaml**, there is also
 |-------------------------------------------|----------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------|
 | `ingress.type.kubernetes` | Create a Kubernetes Ingress Object | `true` |
 | `ingress.type.openshift` | Create Openshift Services | `false` |
-| `ingress.type.contour` | Create Contour HTTPProxy resources (TLS passthrough). Requires `projectcontour.io/v1` CRDs | `false` |
 | `ingress.type.gatewayAPI` | Create Kubernetes Gateway API resources (TLSRoute, optionally Gateway). Requires Gateway API CRDs | `false` |
 | `ingress.type.secretName` | Certificate Secret Name to be created | `dispatcher-tls` |
 | `ingress.tls` | Enable or disable tls on the ingress rule | `true` |
-| `ingress.create` | Deploy the Nginx subchart as part of this deployment. ***Note:-*** This is a third-party sub chart which is not supported/maintained by Layer7. Included only for reference/sample | `false` |
+| `ingress.create` | **Deprecated, will be removed in a future version.** Deploy the Nginx subchart as part of this deployment. ***Note:-*** This is a third-party sub chart which is not supported/maintained by Layer7. Included only for reference/sample | `false` |
+| `ingress.createEnvoyGateway` | Deploy the Envoy Gateway subchart (`gateway-helm` from the envoyproxy OCI registry) as part of this deployment. ***Note:-*** This is a third-party sub chart which is not supported/maintained by Layer7. Included only for reference/sample | `false` |
+| `ingress.envoyProxy.replicas` | Number of Envoy proxy (data plane) pods created for the Gateway. Only used when `ingress.createEnvoyGateway=true` | `2` |
+| `ingress.envoyProxy.loadBalancerIP` | Static IP for the Envoy LoadBalancer Service. When empty, the first `IPAddress` in `ingress.gatewayAPI.addresses` is used | `""` |
+| `ingress.envoyProxy.service.annotations` | Annotations for the Envoy LoadBalancer Service, for example `cloud.google.com/load-balancer-type: Internal` on GKE | `{}` |
 | `ingress.class.name` | Deploy the Nginx subchart with the specified name | `nginx` |
 | `ingress.class.enabled` | Deploy the Nginx subchart with the specified name , if the flag is enabled | `true` |
 | `ingress.annotations` | Ingress annotations | `additional annotations that you would like to pass to the Ingress object` |
@@ -399,23 +404,16 @@ This section describes configurable parameters in **values.yaml**, there is also
 | `ingress.additionalLabels` | A list of custom key: value labels | `not set` |
 
 
-### Contour HTTPProxy
-When `ingress.type.contour` is set to `true`, the chart deploys Contour-specific `HTTPProxy` resources using TLS passthrough (`tcpproxy`) for all fixed portal routes, dynamic `ingress.tenantIds`, and `ingress.customRoutes`. The `projectcontour.io/v1` CRDs must be available on the cluster.
-
-`ingress.type.contour` and `ingress.type.kubernetes` can both be `true` simultaneously, allowing a gradual migration from standard Ingress to Contour HTTPProxy without a hard DNS cutover.
-
-You can read more about Contour [here](https://projectcontour.io/) and view examples of how to deploy the contour ingress controller [here](../../examples/ingress/ingressv1)
-
 ### Kubernetes Gateway API Configuration
 When `ingress.type.gatewayAPI` is set to `true`, the chart auto-generates `TLSRoute` resources for all portal services. All routes use TLS passthrough since portal backends terminate TLS themselves. No manual route configuration is needed -- routes are derived from the existing hostname helpers, `ingress.tenantIds`, and `ingress.customRoutes`.
 
-All ingress types (`ingress.type.kubernetes`, `ingress.type.contour`, and `ingress.type.gatewayAPI`) can coexist, allowing a gradual migration between approaches without a hard DNS cutover. Each enabled type creates its own independent resources and load balancer endpoint.
+All ingress types (`ingress.type.kubernetes` and `ingress.type.gatewayAPI`) can coexist, allowing a gradual migration between approaches without a hard DNS cutover. Each enabled type creates its own independent resources and load balancer endpoint.
 
-> **Note:** Switching ingress controllers (changing `ingressClassName`, e.g. from `nginx` to `contour`) uses a different load balancer with a different address. Unlike enabling an additional ingress type, changing the ingress class is a hard cutover that requires DNS updates and should be planned for a maintenance window. See [Migration](../../examples/ingress#migration) for more detail.
+> **Note:** Switching ingress controllers (changing `ingressClassName`, e.g. from `nginx` to Envoy Gateway) uses a different load balancer with a different address. Unlike enabling an additional ingress type, changing the ingress class is a hard cutover that requires DNS updates and should be planned for a maintenance window. See [Migration](../../examples/ingress#migration) for more detail.
 
 **Requirements:**
-- Gateway API CRDs must be installed. These are typically bundled with your Gateway controller (e.g. Contour, Envoy Gateway). To install them separately, see the [Gateway API releases](https://github.com/kubernetes-sigs/gateway-api/releases)
-- A `GatewayClass` must be available on the cluster. This is typically installed by a Gateway controller (e.g. Contour, Envoy Gateway). See [examples/ingress](../../examples/ingress) for controller installation instructions.
+- Gateway API CRDs must be installed. These are typically bundled with your Gateway controller (e.g. Envoy Gateway). To install them separately, see the [Gateway API releases](https://github.com/kubernetes-sigs/gateway-api/releases)
+- A `GatewayClass` must be available on the cluster. This is typically installed by a Gateway controller (e.g. Envoy Gateway). See [examples/ingress](../../examples/ingress) for controller installation instructions.
 
 **Gateway Resource:**
 
@@ -445,14 +443,16 @@ When `ingress.gatewayAPI.create` is `true`, the chart auto-generates one TLS pas
 | Parameter | Description | Default |
 |---|---|---|
 | `ingress.type.gatewayAPI` | Enable Kubernetes Gateway API resources (TLSRoute, optionally Gateway) | `false` |
-| `ingress.gatewayAPI.tlsRouteApiVersion` | TLSRoute API version. Set to `gateway.networking.k8s.io/v1` when your CRDs include TLSRoute at v1 | `gateway.networking.k8s.io/v1alpha2` |
+| `ingress.gatewayAPI.tlsRouteApiVersion` | TLSRoute API version. Set to `gateway.networking.k8s.io/v1alpha2` when your CRDs do not include TLSRoute at v1 | `gateway.networking.k8s.io/v1` |
 | `ingress.gatewayAPI.create` | Create a new Gateway resource managed by this chart | `false` |
-| `ingress.gatewayAPI.gatewayClassName` | GatewayClass name (e.g. `contour`, `eg`). Required when `gatewayAPI.create` is `true` | `""` |
+| `ingress.gatewayAPI.gatewayClassName` | GatewayClass name (e.g. `eg`). Required when `gatewayAPI.create` is `true`, except with `ingress.createEnvoyGateway=true` where it defaults to `eg-<namespace>-<fullname>` and the chart creates the GatewayClass | `""` |
 | `ingress.gatewayAPI.addresses` | Optional addresses for the Gateway (e.g. static IPs). Array of `{type, value}` | `[]` |
 | `ingress.gatewayAPI.existingRef.name` | Name of an existing Gateway resource to attach routes to. Required when `gatewayAPI.create` is `false` | `""` |
 | `ingress.gatewayAPI.existingRef.namespace` | Namespace of the existing Gateway resource | `""` |
 | `ingress.gatewayAPI.labels` | Additional labels for Gateway API resources (Gateway and TLSRoutes) | `{}` |
 | `ingress.gatewayAPI.annotations` | Additional annotations for Gateway API resources (Gateway and TLSRoutes) | `{}` |
+| `envoy-gateway.crds.enabled` | Let the Envoy Gateway subchart install the Envoy Gateway and Gateway API CRDs. Keep `false`: the CRDs would belong to this release and be removed on `helm uninstall`. Install them separately | `false` |
+| `envoy-gateway.config.envoyGateway.gateway.controllerName` | Controller name used by Envoy Gateway. The GatewayClass created by this chart uses the same value | `gateway.envoyproxy.io/gatewayclass-controller` |
 
 ### SMTP Parameters
 | Parameter                                 | Description                                                                                                          | Default                                                      |

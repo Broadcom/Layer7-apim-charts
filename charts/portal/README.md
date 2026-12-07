@@ -6,6 +6,8 @@ The Layer7 API Developer Portal (API Portal) is part of the Layer7 API Managemen
 ## Introduction
 This Chart deploys the Layer7 API Developer Portal on a Kubernetes Cluster using the Helm Package Manager.
 
+> **Third-party component (Envoy Gateway):** Envoy Gateway is an open-source product from the Envoy Gateway project. It is not developed, owned or supported by Broadcom or the Layer7 API Developer Portal. It is included in this chart only as an optional reference example (`ingress.createEnvoyGateway`, default `false`). You are responsible for installing, configuring, upgrading and securing it and its CRDs, and for any issue in Envoy Gateway or the Gateway API.
+
 ## Release Notes
 
 ## 2.4.11 General Updates
@@ -13,7 +15,7 @@ This Chart deploys the Layer7 API Developer Portal on a Kubernetes Cluster using
 - The Portal Enterprise container has been retired and is no longer deployed. All of its capabilities remain available.
 - The `portalEnterprise` configuration options have been removed from the chart values.
 - MinIO is no longer provided with the chart. SeaweedFS is the analytics storage. If your installation has existing analytics data in MinIO, follow [MINIO-TO-SEAWEEDFS-MIGRATION.md](../../utils/MINIO-TO-SEAWEEDFS-MIGRATION.md) to migrate it: set `enableDataMigration=true` and `druid.image.minioLegacy` to the MinIO image already running in your installation.
-- Added Envoy Gateway as an optional, reference-only subchart (`ingress.createEnvoyGateway`, default `false`) for use with the Kubernetes Gateway API.
+- Added Envoy Gateway as an optional, reference-only subchart (`ingress.createEnvoyGateway`, default `false`) for use with the Kubernetes Gateway API. Envoy Gateway is a third-party product that is not owned or supported by the Portal. See the note in the Introduction.
 - Deprecation: `ingress.create` (bundled Nginx subchart) is deprecated and will be removed in a future version. Use your own ingress controller, or `ingress.createEnvoyGateway` for reference.
 ## 2.4.10 General Updates
 - This new version of the chart supports API Portal 5.4.2.6

@@ -221,7 +221,7 @@ ingress:
   ## Using other ingress controllers will work as long as they support SSL Passthrough
   ## DEPRECATED: ingress.create will be removed in a future version.
   create: true
-  ## Deploy the Envoy Gateway controller as part of this deployment (alternative to nginx). Third-party chart, for reference only.
+  ## Deploy the Envoy Gateway controller as part of this deployment (alternative to nginx). Third-party product, not owned or supported by the Portal. Reference only.
   createEnvoyGateway: false
   ## Envoy proxy (data plane) settings, only used when createEnvoyGateway=true.
   envoyProxy:

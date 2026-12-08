@@ -12,7 +12,7 @@ set -eo pipefail
 registry="${2:?usage: version-check.sh <target-branch> <oci-registry-host>}"
 
 # Check if Charts have Changed
-charts=(gateway portal druid)
+charts=(gateway portal gateway-otk druid)
 
 err=()
 for chart in ${charts[@]}; do

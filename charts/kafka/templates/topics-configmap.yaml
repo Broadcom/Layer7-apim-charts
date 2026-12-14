@@ -1,0 +1,13 @@
+# Copyright (c) 2026 Broadcom Inc. and its subsidiaries. All Rights Reserved.
+{{- if and .Values.topics.enabled (not .Values.topics.existingConfigMap) }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "kafka.fullname" . }}-topics
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "kafka.labels" . | nindent 4 }}
+data:
+  topics.conf: |
+{{ required "topics.list must list the topics to create" .Values.topics.list | trim | indent 4 }}
+{{- end }}

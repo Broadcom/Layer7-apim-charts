@@ -1,0 +1,65 @@
+# Copyright (c) 2026 Broadcom Inc. and its subsidiaries. All Rights Reserved.
+{{- if .Values.topics.enabled }}
+{{- $bootstrap := .Values.topics.bootstrapServers | default (printf "%s:%d" (include "kafka.fullname" .) (int .Values.kafka.listeners.internal.port)) }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "kafka.fullname" . }}-topics-{{ .Release.Revision }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "kafka.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-weight": "0"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: {{ int .Values.topics.backoffLimit }}
+  # a hung job must not block the install/upgrade forever
+  activeDeadlineSeconds: {{ add (int .Values.topics.waitTimeoutSeconds) 300 }}
+  template:
+    metadata:
+      labels:
+        {{- include "kafka.labels" . | nindent 8 }}
+        job: topics
+    spec:
+      restartPolicy: Never
+      {{- if .Values.topics.podSecurityContext }}
+      securityContext: {{- toYaml .Values.topics.podSecurityContext | nindent 8 }}
+      {{- else if .Values.global.podSecurityContext }}
+      securityContext: {{- toYaml .Values.global.podSecurityContext | nindent 8 }}
+      {{- end }}
+      {{- if .Values.global.pullSecret }}
+      imagePullSecrets:
+      - name: "{{ .Values.global.pullSecret }}"
+      {{- end }}
+      containers:
+      - name: create-topics
+        image: "{{ .Values.global.portalRepository }}{{ .Values.image.kafka }}"
+        imagePullPolicy: {{ .Values.image.pullPolicy | default "IfNotPresent" }}
+        command: ["/opt/ca/create-topics.sh"]
+        {{- if .Values.topics.containerSecurityContext }}
+        securityContext: {{- toYaml .Values.topics.containerSecurityContext | nindent 10 }}
+        {{- else if .Values.global.containerSecurityContext }}
+        securityContext: {{- toYaml .Values.global.containerSecurityContext | nindent 10 }}
+        {{- end }}
+        resources: {{- toYaml .Values.topics.resources | nindent 10 }}
+        env:
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: {{ $bootstrap | quote }}
+        - name: KAFKA_TOPICS_MODE
+          value: {{ .Values.topics.mode | quote }}
+        - name: KAFKA_TOPIC_PREFIX
+          value: {{ .Values.topics.prefix | quote }}
+        - name: KAFKA_WAIT_TIMEOUT_SECONDS
+          value: {{ .Values.topics.waitTimeoutSeconds | quote }}
+        - name: KAFKA_TOPICS_FILE
+          value: /etc/kafka-topics/topics.conf
+        volumeMounts:
+        - name: topics
+          mountPath: /etc/kafka-topics
+          readOnly: true
+      volumes:
+      - name: topics
+        configMap:
+          name: {{ .Values.topics.existingConfigMap | default (printf "%s-topics" (include "kafka.fullname" .)) }}
+{{- end }}

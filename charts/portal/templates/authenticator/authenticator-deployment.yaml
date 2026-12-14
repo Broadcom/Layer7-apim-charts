@@ -76,11 +76,6 @@ spec:
           securityContext: {{- toYaml .Values.global.containerSecurityContext | nindent 12 }}
           {{- end }}
           env:
-            - name: RABBITMQ_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.rabbitmq.auth.secretName }}
-                  key: rabbitmq-password
             - name: DATABASE_PASSWORD
               valueFrom:
                 secretKeyRef:

@@ -545,6 +545,16 @@ in-cluster Kafka producer / consumer
 {{- end -}}
 
 {{/*
+Optional BYOK prefix of the internal topic and consumer group names, the same value the topic job
+uses (kafka.topics.prefix). Empty by default.
+*/}}
+{{- define "kafka.topicPrefix" -}}
+    {{- $kafka := .Values.kafka | default dict -}}
+    {{- $topics := $kafka.topics | default dict -}}
+    {{- $topics.prefix | default "" -}}
+{{- end -}}
+
+{{/*
 External Kafka proxy bootstrap address advertised to tenant Gateways via SNI
 on port 443 (default). Used by intelligence server and exposed via APIM
 KafkaTcpProxy assertion.

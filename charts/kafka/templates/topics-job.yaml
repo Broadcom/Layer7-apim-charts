@@ -9,17 +9,22 @@ metadata:
   labels:
     {{- include "kafka.labels" . | nindent 4 }}
   annotations:
+    chartversion: {{ .Chart.AppVersion | quote }}
+    # post-install, not pre-install: the broker is part of this release and does not exist yet during pre-install hooks.
+    # Not deleted after success (same as db-upgrade / rbac-upgrade). The revision suffix in the name keeps one job per run.
     "helm.sh/hook": post-install,post-upgrade
     "helm.sh/hook-weight": "0"
-    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
 spec:
   backoffLimit: {{ int .Values.topics.backoffLimit }}
   # a hung job must not block the install/upgrade forever
   activeDeadlineSeconds: {{ add (int .Values.topics.waitTimeoutSeconds) 300 }}
   template:
     metadata:
+      {{- /* Must not carry the broker selector labels (kafka.selectorLabels): the kafka headless service would otherwise select this pod as a broker endpoint. */}}
       labels:
-        {{- include "kafka.labels" . | nindent 8 }}
+        helm.sh/chart: {{ include "kafka.chart" . }}
+        app.kubernetes.io/managed-by: {{ .Release.Service }}
+        app.kubernetes.io/component: topics
         job: topics
     spec:
       restartPolicy: Never

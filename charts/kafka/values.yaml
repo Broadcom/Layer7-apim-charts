@@ -185,7 +185,7 @@ topics:
     asm.internal.platform.notifications.dlq|1|delete|2592000000
     asm.internal.platform.provisioning.commands|3|delete|604800000
     asm.internal.platform.provisioning.events|3|delete|604800000
-    asm.internal.apim.enrollment.commands|3|compact
+    asm.internal.apim.enrollment.commands|3|delete|604800000
     asm.internal.apim.pems.updates|3|delete|604800000
   # Customer-managed topic list: name of an existing ConfigMap with key 'topics.conf'. When set, 'list' is ignored, and the
   # customer edits the ConfigMap directly (kubectl edit cm ...) and re-runs the job / helm upgrade. Alternatively keep 'list'

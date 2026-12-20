@@ -1,8 +1,4 @@
 # Copyright (c) 2026 Broadcom Inc. and its subsidiaries. All Rights Reserved.
-# AI-Tool-Used: Claude Code [Claude Haiku 5.5]
-# AI-Tool-Use-Level: Hybrid Authored with Significant AI and Human Contribution blend
-# AI-Code-Scope: External
-# AI-Tool-Human-Review: AI-Generated code was reviewed and approved
 # AI assistance has been used to generate some or all contents of this file. That includes, but is not limited to, new code, modifying existing code, stylistic edits.
 apiVersion: v1
 kind: ConfigMap

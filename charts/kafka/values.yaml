@@ -164,33 +164,14 @@ kubectlImage:
   pullPolicy: IfNotPresent
 
 # Internal topic creation (F167029 I-1). Runs create-topics.sh from the kafka image after every install/upgrade.
+# The topics (names, partitions, retention) are part of the image; a missing topic is created, an existing one is updated
+# in place where Kafka allows it and never deleted. Broker settings (message size etc.) are set above, in the kafka section.
 topics:
   enabled: true
-  # create: create missing topics. validate: create nothing, fail if topics are missing or differ
-  # (use validate when the topics are pre-provisioned, e.g. a customer-run broker)
-  mode: create
   # Optional prefix for every internal topic and consumer group ("acme" -> acme.asm.internal...)
   prefix: ""
   # Bootstrap servers; empty = this chart's own broker service. There is no other default.
   bootstrapServers: ""
-  # Declarative topic list (mounted as a file, KAFKA_TOPICS_FILE), applied by the job on every install and upgrade. One row per line:
-  #   name|partitions|cleanup.policy[|retention.ms[|configs k=v;k=v]]   create if missing, never altered if present
-  #   !name                                                            delete if present
-  # cleanup.policy: delete | compact | compact,delete. Names are logical (the prefix above is added).
-  # Add a topic by adding a row; a topic left out of the list is NOT deleted, only '!name' deletes.
-  list: |
-    asm.internal.apim.lifecycle.events|3|delete|86400000
-    asm.internal.platform.rbac.events|3|delete|86400000
-    asm.internal.platform.notifications.commands|3|delete|259200000
-    asm.internal.platform.notifications.dlq|1|delete|2592000000
-    asm.internal.platform.provisioning.commands|3|delete|604800000
-    asm.internal.platform.provisioning.events|3|delete|604800000
-    asm.internal.apim.enrollment.commands|3|delete|604800000
-    asm.internal.apim.pems.updates|3|delete|604800000
-  # Customer-managed topic list: name of an existing ConfigMap with key 'topics.conf'. When set, 'list' is ignored, and the
-  # customer edits the ConfigMap directly (kubectl edit cm ...) and re-runs the job / helm upgrade. Alternatively keep 'list'
-  # in a file: helm upgrade --set-file topics.list=my-topics.conf
-  existingConfigMap: ""
   waitTimeoutSeconds: 300
   backoffLimit: 3
   # Pod/container security context for the job; falls back to global.podSecurityContext / containerSecurityContext

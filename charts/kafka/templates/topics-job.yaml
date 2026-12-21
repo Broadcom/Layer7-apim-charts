@@ -51,20 +51,8 @@ spec:
         env:
         - name: KAFKA_BOOTSTRAP_SERVERS
           value: {{ $bootstrap | quote }}
-        - name: KAFKA_TOPICS_MODE
-          value: {{ .Values.topics.mode | quote }}
         - name: KAFKA_TOPIC_PREFIX
           value: {{ .Values.topics.prefix | quote }}
         - name: KAFKA_WAIT_TIMEOUT_SECONDS
           value: {{ .Values.topics.waitTimeoutSeconds | quote }}
-        - name: KAFKA_TOPICS_FILE
-          value: /etc/kafka-topics/topics.conf
-        volumeMounts:
-        - name: topics
-          mountPath: /etc/kafka-topics
-          readOnly: true
-      volumes:
-      - name: topics
-        configMap:
-          name: {{ .Values.topics.existingConfigMap | default (printf "%s-topics" (include "kafka.fullname" .)) }}
 {{- end }}

@@ -163,7 +163,7 @@ kubectlImage:
   tag: "latest"
   pullPolicy: IfNotPresent
 
-# Internal topic creation (F167029 I-1). Runs create-topics.sh from the kafka image after every install/upgrade.
+# Internal topic creation. Runs create-topics.sh from the kafka image after every install/upgrade.
 # The topics (names, partitions, retention) are part of the image; a missing topic is created, an existing one is updated
 # in place where Kafka allows it and never deleted. Broker settings (message size etc.) are set above, in the kafka section.
 topics:

@@ -212,6 +212,7 @@ ingress:
   type:
     kubernetes: true
     openshift: false
+    contour: false
     gatewayAPI: false
   # enable/disable tls on ingress rule
   tls: true

@@ -6,7 +6,7 @@ The Layer7 API Developer Portal (API Portal) is part of the Layer7 API Managemen
 ## Introduction
 This Chart deploys the Layer7 API Developer Portal on a Kubernetes Cluster using the Helm Package Manager.
 
-> **Third-party component (Envoy Gateway):** Envoy Gateway is an open-source product from the Envoy Gateway project. It is not developed, owned or supported by Broadcom or the Layer7 API Developer Portal. It is included in this chart only as an optional reference example (`ingress.createEnvoyGateway`, default `false`). You are responsible for installing, configuring, upgrading and securing it and its CRDs, and for any issue in Envoy Gateway or the Gateway API.
+> **Third-party component (Envoy Gateway):** Envoy Gateway is an open-source product from the Envoy Gateway project. It is not developed, owned or supported by Broadcom or the Layer7 API Developer Portal. It is included in this chart only as an optional reference example (`ingress.createEnvoyGateway`, default `false`). See the [Envoy Gateway documentation](https://gateway.envoyproxy.io/docs/) for installation and configuration details. You are responsible for installing, configuring, upgrading and securing it and its CRDs, and for any issue in Envoy Gateway or the Gateway API.
 
 ## Release Notes
 

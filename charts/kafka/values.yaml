@@ -168,8 +168,6 @@ kubectlImage:
 # in place where Kafka allows it and never deleted. Broker settings (message size etc.) are set above, in the kafka section.
 topics:
   enabled: true
-  # Optional prefix for every internal topic and consumer group ("acme" -> acme.asm.internal...)
-  prefix: ""
   # Bootstrap servers; empty = this chart's own broker service. There is no other default.
   bootstrapServers: ""
   waitTimeoutSeconds: 300

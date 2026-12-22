@@ -145,6 +145,11 @@ data:
 
   KAFKA_CFG_MIN_INSYNC_REPLICAS: {{ .Values.kafka.minInsyncReplicas | quote }}
 
+  # The topic job creates the internal topics; the broker still auto-creates the per-tenant deployments topics. The message limit is broker-wide
+  KAFKA_CFG_AUTO_CREATE_TOPICS_ENABLE: {{ .Values.kafka.autoCreateTopics | quote }}
+  KAFKA_CFG_MESSAGE_MAX_BYTES: {{ int64 (.Values.kafka.messageMaxBytes | default 5242880) | quote }}
+  KAFKA_CFG_REPLICA_FETCH_MAX_BYTES: {{ int64 (.Values.kafka.messageMaxBytes | default 5242880) | quote }}
+
   {{- $offsetsRF := int .Values.kafka.offsetsTopicReplicationFactor }}
   {{- if eq $offsetsRF 0 }}
   {{- $offsetsRF = $autoRF }}

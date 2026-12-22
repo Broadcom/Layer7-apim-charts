@@ -102,6 +102,11 @@ kafka:
   # Log retention configuration
   logRetentionHours: 6
 
+  # Broker auto-creation stays on: portal-data and the gateway rely on it for the per-tenant deployments topics
+  autoCreateTopics: true
+  # Broker-wide message size limit (all topics), bytes
+  messageMaxBytes: 5242880
+
   # Topic replication configuration
   # default.replication.factor: applied to auto-created topics
   # Set to min(replicaCount, 3) by default for resilience during scale-down
@@ -157,3 +162,22 @@ kubectlImage:
   repository: "tls-automator"
   tag: "latest"
   pullPolicy: IfNotPresent
+
+# Internal topic creation. Runs create-topics.sh from the kafka image after every install/upgrade.
+# The topics (names, partitions, retention) are part of the image; a missing topic is created, an existing one is updated
+# in place where Kafka allows it and never deleted. Broker settings (message size etc.) are set above, in the kafka section.
+topics:
+  enabled: true
+  # Bootstrap servers; empty = this chart's own broker service. There is no other default.
+  bootstrapServers: ""
+  waitTimeoutSeconds: 300
+  backoffLimit: 3
+  # Pod/container security context for the job; falls back to global.podSecurityContext / containerSecurityContext
+  podSecurityContext: {}
+  containerSecurityContext: {}
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 512Mi

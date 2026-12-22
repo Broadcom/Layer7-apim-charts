@@ -72,6 +72,10 @@ The GatewayClass created by the chart uses the same value. A GatewayClass cannot
 
 ## Using an existing Envoy Gateway
 
+When `ingress.createEnvoyGateway=true` the chart always creates its own GatewayClass named `eg-<namespace>-<fullname>` and ignores `gatewayClassName`, so it cannot clash with an existing class.
+
+To use an existing GatewayClass, the controller that serves it must already be running. With `ingress.createEnvoyGateway=false` the chart creates no GatewayClass and installs no controller; the Gateway only refers to the class you name, so it must already exist.
+
 Set `ingress.createEnvoyGateway=false`, and either keep `gatewayAPI.create=true` with the `gatewayClassName` of your existing GatewayClass (for example `eg`), or set `gatewayAPI.create=false` and `gatewayAPI.existingRef.name` to your Gateway.
 
 See also [Gateway API examples](../gateway/).

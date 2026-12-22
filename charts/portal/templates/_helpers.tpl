@@ -556,12 +556,10 @@ KafkaTcpProxy assertion.
 {{- end -}}
 
 {{/*
-GatewayClass name for the Gateway. Defaults to a per-release name (GatewayClass is cluster-scoped) when the built-in Envoy Gateway is selected.
+GatewayClass name for the Gateway. When the built-in Envoy Gateway is selected the chart creates the GatewayClass, so it always uses a per-release name (GatewayClass is cluster-scoped) and ignores gatewayClassName to avoid clashing with an existing class. Otherwise gatewayClassName must name an existing GatewayClass.
 */}}
 {{- define "portal.gatewayAPI.gatewayClassName" -}}
-{{- if .Values.ingress.gatewayAPI.gatewayClassName -}}
-{{- .Values.ingress.gatewayAPI.gatewayClassName -}}
-{{- else if .Values.ingress.createEnvoyGateway -}}
+{{- if .Values.ingress.createEnvoyGateway -}}
 {{- printf "eg-%s-%s" .Release.Namespace (include "portal.fullname" .) | trunc 63 | trimSuffix "-" -}}
 {{- else -}}
 {{- required "ingress.gatewayAPI.gatewayClassName is required when ingress.gatewayAPI.create is true" .Values.ingress.gatewayAPI.gatewayClassName -}}

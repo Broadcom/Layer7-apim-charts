@@ -13,6 +13,7 @@ This Chart deploys the Layer7 API Developer Portal on a Kubernetes Cluster using
 ## 2.4.12 General Updates
 - Added Envoy Gateway as an optional, reference-only subchart (`ingress.createEnvoyGateway`, default `false`) for use with the Kubernetes Gateway API. Envoy Gateway is a third-party product that is not owned or supported by the Portal. See the note in the Introduction.
 - Deprecation: `ingress.create` (bundled Nginx subchart) is deprecated and will be removed in a future version. Use your own ingress controller, or `ingress.createEnvoyGateway` for reference.
+- With `ingress.createEnvoyGateway=true`, the chart always names its GatewayClass `eg-<namespace>-<fullname>` and ignores `ingress.gatewayAPI.gatewayClassName`. To use an existing GatewayClass, set `ingress.createEnvoyGateway=false`.
 
 ## 2.4.11 General Updates
 - This new version of the chart supports API Portal 5.4.3

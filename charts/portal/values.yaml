@@ -259,7 +259,9 @@ ingress:
     tlsRouteApiVersion: gateway.networking.k8s.io/v1
     # -- Create a new Gateway resource managed by this chart
     create: false
-    # -- GatewayClass name (e.g. eg). Required when create: true.
+    # -- Name of an existing GatewayClass (e.g. eg). Required when create: true and createEnvoyGateway is false.
+    # Ignored when ingress.createEnvoyGateway is true: the chart then creates its own GatewayClass named
+    # eg-<namespace>-<fullname>.
     gatewayClassName: ""
     # -- Optional addresses requested for the Gateway (e.g. static IPs).
     # ref: https://gateway-api.sigs.k8s.io/reference/spec/#gateway.networking.k8s.io/v1.GatewayAddress

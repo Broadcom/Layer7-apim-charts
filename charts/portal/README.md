@@ -450,7 +450,7 @@ When `ingress.gatewayAPI.create` is `true`, the chart auto-generates one TLS pas
 | `ingress.type.gatewayAPI` | Enable Kubernetes Gateway API resources (TLSRoute, optionally Gateway) | `false` |
 | `ingress.gatewayAPI.tlsRouteApiVersion` | TLSRoute API version. Set to `gateway.networking.k8s.io/v1` when your CRDs include TLSRoute at v1 | `gateway.networking.k8s.io/v1alpha2` |
 | `ingress.gatewayAPI.create` | Create a new Gateway resource managed by this chart | `false` |
-| `ingress.gatewayAPI.gatewayClassName` | GatewayClass name (e.g. `eg`). Required when `gatewayAPI.create` is `true`, except with `ingress.createEnvoyGateway=true` where it defaults to `eg-<namespace>-<fullname>` and the chart creates the GatewayClass | `""` |
+| `ingress.gatewayAPI.gatewayClassName` | Name of an existing GatewayClass (e.g. `eg`). Required when `gatewayAPI.create` is `true`. Ignored when `ingress.createEnvoyGateway=true`, where the chart creates its own GatewayClass named `eg-<namespace>-<fullname>` | `""` |
 | `ingress.gatewayAPI.addresses` | Optional addresses for the Gateway (e.g. static IPs). Array of `{type, value}` | `[]` |
 | `ingress.gatewayAPI.existingRef.name` | Name of an existing Gateway resource to attach routes to. Required when `gatewayAPI.create` is `false` | `""` |
 | `ingress.gatewayAPI.existingRef.namespace` | Namespace of the existing Gateway resource | `""` |

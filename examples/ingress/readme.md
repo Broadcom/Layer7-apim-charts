@@ -1,19 +1,19 @@
 ## Ingress v1 / Gateway API v1 Examples
 The Layer7 API Management Helm Charts support multiple ingress strategies for routing external traffic to the Gateway and Portal services. The charts are **controller-agnostic** -- they produce standard Kubernetes Ingress v1 and Gateway API v1 resources and do not embed controller-specific configuration. Any Ingress or Gateway API controller that implements the relevant specifications should work.
 
-[Contour](https://projectcontour.io/) and [Envoy Gateway](https://gateway.envoyproxy.io/) are used as examples throughout this documentation because they have been tested with these charts. They are not requirements. The only controller-specific consideration is **TLS passthrough** support (see [TLS Passthrough Requirements](#tls-passthrough-requirements) below).
+[Envoy Gateway](https://gateway.envoyproxy.io/) is used as the example throughout this documentation because it has been tested with these charts. They are not requirements. The only controller-specific consideration is **TLS passthrough** support (see [TLS Passthrough Requirements](#tls-passthrough-requirements) below).
 
 > **Ingress NGINX Retirement Notice**
 >
 > The Kubernetes project has announced the [retirement of Ingress NGINX](https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/). Best-effort maintenance continues until **March 2026**, after which there will be no further releases, bug fixes, or security updates. Existing deployments will continue to function, but no new vulnerabilities will be patched.
 >
-> The default `ingressClassName` in the Gateway chart is `nginx`. Existing configurations will continue to work, but migrating to the [Kubernetes Gateway API](https://gateway-api.sigs.k8s.io) or an alternative Ingress controller such as [Contour](https://projectcontour.io/) is recommended.
+> The default `ingressClassName` in the Gateway chart is `nginx`. Existing configurations will continue to work, but migrating to the [Kubernetes Gateway API](https://gateway-api.sigs.k8s.io) or an alternative such as [Envoy Gateway](https://gateway.envoyproxy.io/) is recommended.
 
 ### Supported Approaches
 
 | Approach | API Version | Description |
 |---|---|---|
-| **Ingress v1** | `networking.k8s.io/v1` | Standard Kubernetes Ingress resources. Supported by most ingress controllers (e.g. nginx, Contour). |
+| **Ingress v1** | `networking.k8s.io/v1` | Standard Kubernetes Ingress resources. Supported by most ingress controllers (e.g. nginx). |
 | **Gateway API v1** | `gateway.networking.k8s.io/v1` | The newer Kubernetes Gateway API. Provides more granular routing via Gateway, HTTPRoute, and TLSRoute resources. |
 
 ### Migration
@@ -23,9 +23,9 @@ The Layer7 API Management Helm Charts support multiple ingress strategies for ro
 | Chart | Coexistence flags |
 |---|---|
 | **Gateway chart** | `ingress.enabled: true` + `kubernetesGateway.enabled: true` |
-| **Portal chart** | `ingress.type.kubernetes`, `ingress.type.contour`, and `ingress.type.gatewayAPI` can all be `true` simultaneously |
+| **Portal chart** | `ingress.type.kubernetes` and `ingress.type.gatewayAPI` can both be `true` simultaneously |
 
-**Switching ingress controllers (ingress classes) causes an address change.** Changing `ingressClassName` (e.g. from `nginx` to `contour`) provisions a new load balancer with a different IP/hostname. The old address becomes unavailable immediately. Unlike enabling an additional ingress type, changing the ingress class is a **hard cutover** that requires DNS updates and should be planned for a maintenance window.
+**Switching ingress controllers (ingress classes) causes an address change.** Changing `ingressClassName` (e.g. from `nginx` to Envoy Gateway) provisions a new load balancer with a different IP/hostname. The old address becomes unavailable immediately. Unlike enabling an additional ingress type, changing the ingress class is a **hard cutover** that requires DNS updates and should be planned for a maintenance window.
 
 ### Examples
 
@@ -33,8 +33,9 @@ The Layer7 API Management Helm Charts support multiple ingress strategies for ro
   - [Ingress v1 examples](./gateway-chart/ingress/) -- default configuration, Contour as an ingress controller, management routing, OpenShift routes
   - [Gateway API examples](./gateway-chart/gateway/) -- Contour/Envoy Gateway controllers, HTTPRoute and TLSRoute modes, TLS certificate management, existing Gateway references
 - **Portal Chart**
-  - [Ingress v1 examples](./portal-chart/ingress/) -- standard Ingress and Contour HTTPProxy resources
+  - [Ingress v1 examples](./portal-chart/ingress/) -- standard Ingress resources
   - [Gateway API examples](./portal-chart/gateway/) -- TLSRoute (TLS passthrough) with auto-generated routes
+  - [Envoy Gateway example](./portal-chart/envoy-gateway/) -- deploy Envoy Gateway with the Portal and route with Gateway API (reference only)
 
 ### Chart Configuration
 
@@ -57,30 +58,6 @@ TLS passthrough (`TLSRoute` with `mode: Passthrough`) is handled differently by 
 | **Gateway Chart** | **Optional.** The default mode is `HTTPRoute` (TLS termination + re-encryption), which works with any Gateway API controller. `TLSRoute` (passthrough) is available as an alternative when the controller supports it. Choosing a controller without TLS passthrough limits future use of the `tlsRoute` option. | No immediate impact on HTTPRoute mode. Consider controller choice based on whether passthrough may be needed later. |
 
 > **Note:** `TLSRoute` is GA as of Gateway API v1.5.0 (`gateway.networking.k8s.io/v1`). The charts default to `v1alpha2` for broad compatibility. Set `kubernetesGateway.tlsRoute.apiVersion` (Gateway chart) or `ingress.gatewayAPI.tlsRouteApiVersion` (Portal chart) to match your cluster's CRD version. CRDs are typically installed by your Gateway controller. If you need to install them separately, see the [Gateway API releases](https://github.com/kubernetes-sigs/gateway-api/releases).
-
-### Contour
-Contour can be deployed as either an ingress controller or a Gateway API controller. Contour supports both `HTTPRoute` and `TLSRoute` (TLS passthrough).
-
-**Ingress Controller Deployment**
-
-See [Advanced deployment options](https://projectcontour.io/docs/1.33/deploy-options/) for more detail.
-
-```bash
-helm repo add contour https://projectcontour.github.io/helm-charts/
-helm install my-release contour/contour --namespace projectcontour --create-namespace
-```
-
-Set `ingress.ingressClassName` to `contour` in your Gateway chart values. For the Portal chart, set `ingress.type.contour: true` to deploy Contour-specific `HTTPProxy` resources. Both `ingress.type.kubernetes` and `ingress.type.contour` can be `true` simultaneously in the Portal chart for gradual migration.
-
-**Gateway API Controller Deployment (contour-gateway-provisioner)**
-
-```bash
-kubectl apply -f https://projectcontour.io/quickstart/contour-gateway-provisioner.yaml
-```
-
-> **TLSRoute API version:** Contour v1.33 ships with TLSRoute at `v1alpha2`. The bundled Gateway API CRDs (v1.3.0 experimental channel) do not include TLSRoute at `v1`. If a future Contour release upgrades to Gateway API v1.5.0+, set `kubernetesGateway.tlsRoute.apiVersion: gateway.networking.k8s.io/v1` (Gateway chart) or `ingress.gatewayAPI.tlsRouteApiVersion: gateway.networking.k8s.io/v1` (Portal chart).
-
-Use `gatewayClassName: contour` in your Gateway API configuration.
 
 ### Envoy Gateway
 Envoy Gateway is a Gateway API-native controller. Envoy Gateway supports `HTTPRoute` and `TLSRoute` (TLS passthrough).
@@ -113,49 +90,6 @@ spec:
 This replaces the annotation-based approach used by Ingress v1 (e.g. `nginx.ingress.kubernetes.io/proxy-body-size`), giving you schema-validated, controller-specific configuration as separate Kubernetes resources.
 
 These charts do **not** template controller-specific policies -- they are managed independently by the cluster operator. The charts focus on the portable core (`Gateway`, `HTTPRoute`, `TLSRoute`, `BackendTLSPolicy`), and vendor-specific tuning is applied as separate Policy resources that target the Gateway or Route resources the charts create.
-
-#### Contour
-
-Contour uses `ContourDeployment` (attached via `GatewayClass.parametersRef`) for global settings and `HTTPProxy` features for route-level configuration. Key configuration areas:
-
-| Area | Documentation |
-|---|---|
-| Gateway API support overview | [Gateway API](https://projectcontour.io/docs/1.33/config/gateway-api/) |
-| GatewayClass parameters (`ContourDeployment`) | [API Reference](https://projectcontour.io/docs/1.33/config/api/#projectcontour.io/v1alpha1.ContourDeployment) |
-| Rate limiting | [Rate Limiting](https://projectcontour.io/docs/1.33/config/rate-limiting/) |
-| TLS termination & upstream TLS | [TLS Termination](https://projectcontour.io/docs/1.33/config/tls-termination/), [Upstream TLS](https://projectcontour.io/docs/1.33/config/upstream-tls/) |
-| Timeouts & retries | [Contour Configuration](https://projectcontour.io/docs/1.33/configuration/) |
-| Health checks | [Upstream Health Checks](https://projectcontour.io/docs/1.33/config/health-checks/) |
-| IP filtering | [IP Filtering](https://projectcontour.io/docs/1.33/config/ip-filtering/) |
-| Overload manager (connection/request limits) | [Overload Manager](https://projectcontour.io/docs/1.33/config/overload-manager/) |
-| Resource limits (Envoy memory/connections) | [Resource Limits](https://projectcontour.io/docs/1.33/guides/resource-limits/) |
-
-**Global defaults** are set on the `ContourDeployment` resource referenced by the GatewayClass:
-
-```yaml
-kind: GatewayClass
-apiVersion: gateway.networking.k8s.io/v1
-metadata:
-  name: contour
-spec:
-  controllerName: projectcontour.io/gateway-controller
-  parametersRef:
-    kind: ContourDeployment
-    group: projectcontour.io
-    name: contour-params
-    namespace: projectcontour
----
-kind: ContourDeployment
-apiVersion: projectcontour.io/v1alpha1
-metadata:
-  name: contour-params
-  namespace: projectcontour
-spec:
-  envoy:
-    workloadType: Deployment
-  runtimeSettings:
-    enableExternalNameService: true
-```
 
 #### Envoy Gateway
 
@@ -220,18 +154,8 @@ Traffic management tasks: [Envoy Gateway Traffic Docs](https://gateway.envoyprox
 | Global controller defaults | Controller-specific ConfigMap | `GatewayClass.parametersRef` pointing to a controller CRD |
 
 ### GatewayClass
-A `GatewayClass` is a cluster-scoped resource that defines a class of Gateways. It is typically created by the Gateway controller (e.g. Contour creates `contour`, Envoy Gateway creates `eg`). If your controller does not create one automatically, you can create it manually:
+A `GatewayClass` is a cluster-scoped resource that defines a class of Gateways. It is typically created by the Gateway controller (e.g. Envoy Gateway creates `eg`). If your controller does not create one automatically, you can create it manually:
 
-```yaml
-apiVersion: gateway.networking.k8s.io/v1
-kind: GatewayClass
-metadata:
-  name: contour
-spec:
-  controllerName: projectcontour.io/gateway-controller
-```
-
-# Envoy
 ```yaml
 apiVersion: gateway.networking.k8s.io/v1
 kind: GatewayClass
@@ -265,7 +189,7 @@ metadata:
   name: shared-gateway
   namespace: gateway-system
 spec:
-  gatewayClassName: contour
+  gatewayClassName: eg
   addresses:
     - type: IPAddress
       value: "10.0.0.100"

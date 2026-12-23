@@ -37,6 +37,29 @@ resources.
 {{- end -}}
 
 {{/*
+Validate the requirements of the built-in Envoy Gateway (ingress.createEnvoyGateway=true):
+TLSRoute at v1 and Gateway API CRDs 1.6 or above.
+The exact CRD version check uses lookup, which returns nothing during helm template / --dry-run, so it is skipped there.
+*/}}
+{{- define "portal.validateEnvoyGateway" -}}
+{{- if and .Values.ingress.createEnvoyGateway .Values.ingress.type.gatewayAPI -}}
+{{- if ne .Values.ingress.gatewayAPI.tlsRouteApiVersion "gateway.networking.k8s.io/v1" -}}
+{{- fail "ingress.createEnvoyGateway=true requires ingress.gatewayAPI.tlsRouteApiVersion=gateway.networking.k8s.io/v1 (Gateway API CRDs 1.6 or above)." -}}
+{{- end -}}
+{{- if not (.Capabilities.APIVersions.Has "gateway.networking.k8s.io/v1/TLSRoute") -}}
+{{- fail "ingress.createEnvoyGateway=true requires Gateway API CRDs 1.6 or above (TLSRoute gateway.networking.k8s.io/v1) on the cluster. Install the CRDs first, see examples/ingress/portal-chart/envoy-gateway/README.md." -}}
+{{- end -}}
+{{- $crd := lookup "apiextensions.k8s.io/v1" "CustomResourceDefinition" "" "gateways.gateway.networking.k8s.io" -}}
+{{- if $crd -}}
+{{- $ver := index (($crd.metadata).annotations | default dict) "gateway.networking.k8s.io/bundle-version" | default "" -}}
+{{- if and $ver (semverCompare "<1.6.0-0" $ver) -}}
+{{- fail (printf "ingress.createEnvoyGateway=true requires Gateway API CRDs 1.6 or above, found %s on the cluster. Upgrade the CRDs first, see examples/ingress/portal-chart/envoy-gateway/README.md." $ver) -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+
+{{/*
 Expand the name of the chart.
 */}}
 {{- define "portal.name" -}}

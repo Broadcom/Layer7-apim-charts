@@ -1,5 +1,6 @@
 # Copyright (c) 2026 Broadcom Inc. and its subsidiaries. All Rights Reserved.
 # GatewayClass for the built-in Envoy Gateway (ingress.createEnvoyGateway). Not created when using an existing controller.
+{{- include "portal.validateEnvoyGateway" . }}
 {{- if and .Values.ingress.createEnvoyGateway .Values.ingress.type.gatewayAPI .Values.ingress.gatewayAPI.create }}
 {{- if $.Capabilities.APIVersions.Has "gateway.networking.k8s.io/v1" }}
 apiVersion: gateway.networking.k8s.io/v1

@@ -1,0 +1,56 @@
+# Copyright (c) 2026 Broadcom Inc. and its subsidiaries. All Rights Reserved.
+{{- if .Values.topics.enabled }}
+{{- $bootstrap := .Values.topics.bootstrapServers | default (printf "%s:%d" (include "kafka.fullname" .) (int .Values.kafka.listeners.internal.port)) }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "kafka.fullname" . }}-topics-{{ .Release.Revision }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "kafka.labels" . | nindent 4 }}
+  annotations:
+    chartversion: {{ .Chart.AppVersion | quote }}
+    # Deliberately not a Helm hook: hooks run after the release resources are created (and, with --wait, after ALL of them are ready).
+    # As a plain Job it starts together with the broker and creates the topics as soon as a broker answers (the script waits for it),
+    # so producers and consumers do not have to wait for the rest of the release.
+    # The revision suffix gives every install/upgrade a new Job (a Job's pod template cannot be changed); Helm removes the old one.
+spec:
+  backoffLimit: {{ int .Values.topics.backoffLimit }}
+  # a hung job must not block the install/upgrade forever
+  activeDeadlineSeconds: {{ add (int .Values.topics.waitTimeoutSeconds) 300 }}
+  template:
+    metadata:
+      {{- /* Must not carry the broker selector labels (kafka.selectorLabels): the kafka headless service would otherwise select this pod as a broker endpoint. */}}
+      labels:
+        helm.sh/chart: {{ include "kafka.chart" . }}
+        app.kubernetes.io/managed-by: {{ .Release.Service }}
+        app.kubernetes.io/component: topics
+        job: topics
+    spec:
+      restartPolicy: Never
+      {{- if .Values.topics.podSecurityContext }}
+      securityContext: {{- toYaml .Values.topics.podSecurityContext | nindent 8 }}
+      {{- else if .Values.global.podSecurityContext }}
+      securityContext: {{- toYaml .Values.global.podSecurityContext | nindent 8 }}
+      {{- end }}
+      {{- if .Values.global.pullSecret }}
+      imagePullSecrets:
+      - name: "{{ .Values.global.pullSecret }}"
+      {{- end }}
+      containers:
+      - name: create-topics
+        image: "{{ .Values.global.portalRepository }}{{ .Values.image.kafka }}"
+        imagePullPolicy: {{ .Values.image.pullPolicy | default "IfNotPresent" }}
+        command: ["/opt/ca/create-topics.sh"]
+        {{- if .Values.topics.containerSecurityContext }}
+        securityContext: {{- toYaml .Values.topics.containerSecurityContext | nindent 10 }}
+        {{- else if .Values.global.containerSecurityContext }}
+        securityContext: {{- toYaml .Values.global.containerSecurityContext | nindent 10 }}
+        {{- end }}
+        resources: {{- toYaml .Values.topics.resources | nindent 10 }}
+        env:
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: {{ $bootstrap | quote }}
+        - name: KAFKA_WAIT_TIMEOUT_SECONDS
+          value: {{ .Values.topics.waitTimeoutSeconds | quote }}
+{{- end }}

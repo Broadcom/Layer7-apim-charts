@@ -29,6 +29,8 @@ data:
   RABBITMQ_HOST: {{ .Values.rabbitmq.host | quote }}
   RABBITMQ_PORT: {{ .Values.rabbitmq.service.port | quote }}
   KAFKA_BROKERS: {{ include "kafka.brokers" . | quote }}
+  KAFKA_BOOTSTRAP_SERVERS: {{ include "kafka.brokers" . | quote }}
+  KAFKA_TOPIC_PREFIX: {{ include "kafka.topicPrefix" . | quote }}
   PAPI_PUBLIC_HOST: {{ include "tssg-public-host" . | quote }}
   PAPI_INGRESS_TENANT: {{ include "default-tenant-id" . | quote }}
 {{ if .Values.analytics.additionalEnv }}

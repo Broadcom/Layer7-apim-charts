@@ -8,6 +8,9 @@ This Chart deploys the Layer7 API Developer Portal on a Kubernetes Cluster using
 
 ## Release Notes
 
+## 2.4.12 General Updates
+- This new version of the chart supports API Portal 5.4.3.1
+
 ## 2.4.11 General Updates
 - This new version of the chart supports API Portal 5.4.3
 - The Portal Enterprise container has been retired and is no longer deployed. All of its capabilities remain available.

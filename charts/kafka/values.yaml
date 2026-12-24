@@ -102,8 +102,8 @@ kafka:
   # Log retention configuration
   logRetentionHours: 6
 
-  # Broker auto-creation of topics is off: topics come from the topics job (templates/topics-job.yaml)
-  autoCreateTopics: false
+  # Broker auto-creation stays on: portal-data and the gateway rely on it for the per-tenant deployments topics
+  autoCreateTopics: true
   # Broker-wide message size limit (all topics), bytes
   messageMaxBytes: 5242880
 
@@ -168,8 +168,6 @@ kubectlImage:
 # in place where Kafka allows it and never deleted. Broker settings (message size etc.) are set above, in the kafka section.
 topics:
   enabled: true
-  # Optional prefix for every internal topic and consumer group ("acme" -> acme.asm.internal...)
-  prefix: ""
   # Bootstrap servers; empty = this chart's own broker service. There is no other default.
   bootstrapServers: ""
   waitTimeoutSeconds: 300

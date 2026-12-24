@@ -10,10 +10,10 @@ metadata:
     {{- include "kafka.labels" . | nindent 4 }}
   annotations:
     chartversion: {{ .Chart.AppVersion | quote }}
-    # post-install, not pre-install: the broker is part of this release and does not exist yet during pre-install hooks.
-    # Not deleted after success (same as db-upgrade / rbac-upgrade). The revision suffix in the name keeps one job per run.
-    "helm.sh/hook": post-install,post-upgrade
-    "helm.sh/hook-weight": "0"
+    # Deliberately not a Helm hook: hooks run after the release resources are created (and, with --wait, after ALL of them are ready).
+    # As a plain Job it starts together with the broker and creates the topics as soon as a broker answers (the script waits for it),
+    # so producers and consumers do not have to wait for the rest of the release.
+    # The revision suffix gives every install/upgrade a new Job (a Job's pod template cannot be changed); Helm removes the old one.
 spec:
   backoffLimit: {{ int .Values.topics.backoffLimit }}
   # a hung job must not block the install/upgrade forever
@@ -51,8 +51,6 @@ spec:
         env:
         - name: KAFKA_BOOTSTRAP_SERVERS
           value: {{ $bootstrap | quote }}
-        - name: KAFKA_TOPIC_PREFIX
-          value: {{ .Values.topics.prefix | quote }}
         - name: KAFKA_WAIT_TIMEOUT_SECONDS
           value: {{ .Values.topics.waitTimeoutSeconds | quote }}
 {{- end }}
